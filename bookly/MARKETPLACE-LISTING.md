@@ -1,0 +1,90 @@
+# BOOKLY PRO — Marketplace Listing Pack
+
+Product name: BOOKLY PRO — Appointment & Booking Management System
+Suggested launch price: USD 29 (confirm platform currency, taxes and licensing before publishing)
+Product type: Original web application source code
+Demo: https://giupe-lab.github.io/Mysite/bookly/
+Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
+Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
+
+## Short description (Codester — max 130 characters)
+Appointment booking web app with business dashboard, service management, weekly hours and secure Supabase backend.
+
+## Full description
+BOOKLY PRO is a responsive appointment and booking management web application designed for independent professionals and small businesses. It provides a private business workspace to manage services, prices, opening hours and incoming appointment requests, together with a public booking page customers can use to request a time slot.
+
+The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and a server-side Edge Function. Booking requests are validated on the server against the business schedule and existing pending or confirmed appointments to prevent overlapping reservations.
+
+### Main features
+- Owner account registration and sign-in with Supabase Auth
+- Business profile, public booking slug and timezone settings
+- Service catalogue with price, duration and active/inactive status
+- Weekly business hours configuration
+- Owner booking dashboard and appointment register
+- Confirm and cancel booking requests
+- Public customer booking request form
+- Server-side validation of service, opening hours and slot conflicts
+- Tenant-aware PostgreSQL schema and Row Level Security policies
+- Optional transactional email notifications through Resend
+- Responsive desktop and mobile interface
+- Source code and setup documentation included
+
+### Requirements
+- Supabase project with PostgreSQL, Auth and Edge Functions
+- Static web hosting with HTTPS
+- Supabase publishable key and project URL
+- Optional Resend account and verified sender domain for transactional email
+- Modern browser
+
+### What is included
+- HTML, CSS and JavaScript source files
+- Supabase SQL schema and RLS policies
+- Public booking Edge Function source
+- Configuration example
+- Installation and deployment guide
+- Interactive front-end demo with sample data
+
+### Important notes
+This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Email delivery requires the buyer's own Resend credentials and verified sender domain. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
+
+## Codester upload metadata
+- Category: Scripts & Code → Web Application Development → JavaScript (or HTML if the category selector requires it)
+- Tags: appointment, booking, scheduler, calendar, reservation, supabase, javascript, business, admin-dashboard, web-app
+- Preview image: prepare 1600×800 JPG/PNG (Codester guide lists 800×400; 2× export gives a crisp asset)
+- Icon: 400×400 JPG/PNG (guide lists 200×200; use 2× export)
+- Screenshot archive: 3–9 genuine cropped screenshots of the working demo/workspace; do not use fabricated product screens
+- Main file: ZIP containing the product folder and README
+- Demo URL: https://giupe-lab.github.io/Mysite/bookly/
+- Do not include purchase links to other marketplaces inside the Codester demo.
+
+## Gumroad setup
+- Product type: Digital product / downloadable source-code ZIP. Gumroad also supports browser apps, but this package depends on the buyer's Supabase configuration, so the ZIP is the primary deliverable.
+- Product name: BOOKLY PRO — Appointment & Booking Management System
+- Suggested price: $29
+- Content: upload the final ZIP, README and version notes.
+- Cover: use the product preview artwork.
+- Product summary: use the short description above.
+- Product URL slug suggestion: bookly-pro-appointment-booking-system
+
+## SellMyCode setup
+- Category: Scripts / Web Templates or Admin Templates (choose the closest available category in the seller workspace)
+- Product name and long description: use the full description above.
+- Suggested price: $29 Regular; consider a higher Extended tier only if the marketplace supports a clear and enforceable license distinction.
+- Upload the complete final ZIP and include the documentation.
+- Add the live demo and a changelog.
+- New products must be submitted in Workspace for first review; the Author API is for maintaining existing live products, not creating a new listing.
+
+## Release gate — do not publish until all are checked
+- [ ] Dedicated Supabase project provisioned and schema applied
+- [ ] Edge Function deployed and secrets configured
+- [ ] Authentication sign-up/sign-in tested
+- [ ] Business profile and opening hours tested
+- [ ] Public booking request tested end-to-end
+- [ ] Overlapping booking attempts tested (one must be rejected)
+- [ ] RLS verified for two separate owner accounts
+- [ ] Email notification tested, or listing clearly marks email as optional
+- [ ] Final ZIP extracted and tested from a clean folder
+- [ ] Three to nine real screenshots captured
+- [ ] Product cover and icon prepared
+- [ ] All third-party assets and fonts checked for redistribution rights
+- [ ] Marketplace account/profile and payout settings confirmed
