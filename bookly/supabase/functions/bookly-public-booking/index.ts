@@ -38,7 +38,7 @@ Deno.serve(async (req: Request) => {
 
     const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: business, error: businessError } = await admin.from("businesses")
-      .select("id,timezone").eq("slug", businessSlug).maybeSingle();
+      .select("id,name,timezone,contact_email").eq("slug", businessSlug).maybeSingle();
     if (businessError || !business) return reply({ error: "BUSINESS_NOT_FOUND" }, 404);
 
     // Build an ISO timestamp using the business timezone's UTC offset for the requested local time.
@@ -67,7 +67,34 @@ Deno.serve(async (req: Request) => {
       const code = known.find(k => error.message?.includes(k));
       return reply({ error: code ?? "BOOKING_FAILED" }, code === "SLOT_UNAVAILABLE" ? 409 : 400);
     }
-    return reply({ success: true, booking_id: bookingId, status: "pending" }, 201);
+    // Optional transactional email delivery through Resend. Configure these secrets in
+    // Supabase Edge Function secrets; booking creation still succeeds if email is not configured.
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    const mailFrom = Deno.env.get("BOOKLY_MAIL_FROM");
+    let notificationsSent = false;
+    if (resendKey && mailFrom) {
+      const subject = "Booking request received — " + business.name;
+      const text = [
+        "Hello " + name + ",",
+        "",
+        "Your appointment request has been received by " + business.name + ".",
+        "Requested date: " + date + " at " + time,
+        "Status: Pending confirmation",
+        "",
+        "The business will contact you to confirm the appointment.",
+        "",
+        "BOOKLY PRO"
+      ].join("\\n");
+      const recipients = [email];
+      if (business.contact_email && business.contact_email.toLowerCase() !== email) recipients.push(business.contact_email);
+      const mail = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ from: mailFrom, to: recipients, subject, text })
+      });
+      notificationsSent = mail.ok;
+    }
+    return reply({ success: true, booking_id: bookingId, status: "pending", notifications_sent: notificationsSent }, 201);
   } catch (_error) {
     return reply({ error: "INVALID_REQUEST" }, 400);
   }
