@@ -84,6 +84,22 @@ button,input,textarea{font:inherit}
 .project-info{padding:24px}.project-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.project h3{font-size:20px;letter-spacing:-.04em}.project-type{color:var(--cyan);font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
 .project-info p{margin:12px 0 18px;color:var(--muted);font-size:12px;line-height:1.8}
 .project-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px}.stack{color:#8e96aa;font:10px 'DM Mono',monospace}.project-link{font-size:12px;color:#c3bbff;font-weight:700}
+.digital-store{position:relative;overflow:hidden}
+.digital-store:before{content:"";position:absolute;inset:8% -10% auto;height:420px;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#8b7cff12,transparent 65%)}
+.store-grid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.store-card{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.018));transition:transform .25s,border-color .25s}
+.store-card:hover{transform:translateY(-5px);border-color:#a89cff66}
+.store-card-art{height:220px;position:relative;overflow:hidden}
+.store-card-body{padding:25px}
+.store-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.store-card h3{font-size:22px;letter-spacing:-.05em}
+.store-status{font:10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);border:1px solid #62e6d533;border-radius:30px;padding:6px 9px}
+.store-card p{color:var(--muted);font-size:12px;line-height:1.8;margin:13px 0 18px}
+.store-actions{display:flex;gap:10px;flex-wrap:wrap}
+.store-actions .button{font-size:11px}
+.store-footnote{position:relative;margin-top:22px;color:var(--soft);font-size:10px;line-height:1.8}
+@media(max-width:600px){.store-grid{grid-template-columns:1fr}.store-card-art{height:195px}.store-card-body{padding:21px}}
+
 .pill{display:inline-block;padding:5px 9px;border:1px solid #b2a8ff35;border-radius:30px;color:#c6beff;font:9px 'DM Mono',monospace;margin-bottom:13px}
 .process{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .step{padding:27px 22px 27px 0;border-right:1px solid var(--line);margin-right:22px}.step:last-child{border:0;margin:0}
@@ -123,7 +139,7 @@ footer{padding:35px 0 45px;color:#737b90;font:10px 'DM Mono',monospace}
 <body>
 <header class="nav">
 <a class="brand" href="#top" aria-label="NEXORA Studio, pagina iniziale"><span class="brand-mark">N</span><span>NEXORA<span style="color:#9e94ff">.</span></span></a>
-<nav class="navlinks" id="navlinks" aria-label="Navigazione principale"><a href="#servizi">Servizi</a><a href="#progetti">Progetti</a><a href="#metodo">Metodo</a><a href="#studio">Studio</a></nav>
+<nav class="navlinks" id="navlinks" aria-label="Navigazione principale"><a href="#servizi">Servizi</a><a href="#progetti">Progetti</a><a href="#digital-store">Digital Store</a><a href="#metodo">Metodo</a><a href="#studio">Studio</a></nav>
 <div class="nav-right"><a class="nav-cta" href="#contatto">Avvia un progetto ↗</a><button class="menu-toggle" id="menuToggle" aria-label="Apri menu" aria-expanded="false">☰</button></div>
 </header>
 <main id="top">
@@ -166,6 +182,15 @@ footer{padding:35px 0 45px;color:#737b90;font:10px 'DM Mono',monospace}
 <article class="project reveal"><div class="project-art has-screenshot"><img class="project-screenshot" src="https://image.thum.io/get/width/1200/crop/720/https://giupe-lab.github.io/Mysite/" alt="Anteprima del sito NEXORA Studio" loading="lazy"></div><div class="project-info"><div class="project-top"><h3>NEXORA Studio</h3><span class="project-type">06 / 06</span></div><p>Il nostro spazio digitale: identità, direzione creativa e sviluppo web. Il progetto che racconta il metodo e la visione dello studio.</p><div class="project-bottom"><button class="project-link project-open" type="button" data-project="4">Scopri lo studio ↗</button></div></div></article>
 </div></div>
 <p style="color:var(--soft);font-size:10px;line-height:1.7;margin-top:18px">TaskFlow AI è un concept progettuale. Le copertine di My PnL, ORVEX e KLYRO CRM sono illustrazioni di presentazione, non schermate delle applicazioni. KLYRO CRM è una demo front-end con dati memorizzati localmente nel browser; non include sincronizzazione cloud. Le descrizioni non attribuiscono risultati commerciali non verificati.</p>
+</div></section>
+
+<section class="section digital-store" id="digital-store"><div class="wrap">
+<div class="section-head reveal"><div><div class="eyebrow">NEXORA Digital Store</div><h2>Strumenti digitali.<br><span class="gradient">Pronti da scaricare.</span></h2></div><p class="section-intro">Software, script e risorse digitali sviluppati da NEXORA. Ogni prodotto è presentato con la propria scheda: acquisto e download avvengono direttamente su Codester.</p></div>
+<div class="store-grid">
+<article class="store-card reveal"><div class="store-card-art"><div class="product-cover crm-cover"><div class="cover-content"><span class="cover-kicker">Software · Customer management</span><strong>KLYRO <span>CRM.</span></strong><p>Contatti, opportunità commerciali e follow-up in un'unica dashboard.</p><div class="cover-tags"><i>CRM</i><i>SALES PIPELINE</i><i>FOLLOW-UP</i></div></div><div class="cover-orbit"></div><div class="cover-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="store-card-body"><div class="store-card-top"><h3>KLYRO CRM</h3><span class="store-status">Disponibile</span></div><p>Una soluzione CRM per freelance e piccoli team. Consulta la scheda Codester per descrizione completa, requisiti, contenuti del pacchetto e condizioni di licenza.</p><div class="store-actions"><a class="button primary" href="https://www.codester.com/items/79054/klyro-crm-javascript-cloud-crm?ref=giuseppedattilo" target="_blank" rel="noopener">Acquista su Codester ↗</a><a class="button secondary" href="https://giupe-lab.github.io/Mysite/klyro/" target="_blank" rel="noopener">Visualizza demo ↗</a></div></div></article>
+<article class="store-card reveal"><div class="store-card-art"><div class="product-cover orvex-cover"><div class="cover-content"><span class="cover-kicker">Software · Business management</span><strong>ORVEX<span>.</span></strong><p>Un workspace integrato per processi e gestione aziendale.</p><div class="cover-tags"><i>ERP</i><i>CRM</i><i>OPERATIONS</i></div></div><div class="cover-orbit"></div><div class="cover-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div><div class="store-card-body"><div class="store-card-top"><h3>ORVEX ERP</h3><span class="store-status">In preparazione</span></div><p>Il progetto gestionale NEXORA. La scheda di acquisto sarà aggiunta quando il pacchetto scaricabile sarà pronto e pubblicato su Codester.</p><div class="store-actions"><a class="button secondary" href="https://giupe-lab.github.io/indexhtml/erp/" target="_blank" rel="noopener">Esplora la demo ↗</a></div></div></article>
+</div>
+<p class="store-footnote">Acquisti, pagamenti e consegna dei file sono gestiti da Codester. Le disponibilità e le caratteristiche di ciascun prodotto fanno riferimento alla relativa scheda di vendita.</p>
 </div></section>
 <section class="section" id="metodo"><div class="wrap">
 <div class="section-head reveal"><div><div class="eyebrow">Come lavoriamo</div><h2>Un processo chiaro.<br><span class="gradient">Zero improvvisazione.</span></h2></div><p class="section-intro">Ascolto, progettazione e sviluppo. Ogni fase ha un obiettivo preciso e ti tiene coinvolto nelle decisioni importanti.</p></div>
