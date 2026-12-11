@@ -27,14 +27,14 @@ The public preview is hosted as a static GitHub Pages site. To enable the connec
 - Optional Resend account and a verified sender domain for transactional email
 
 ## Installation
-1. Create a new Supabase project for this BOOKLY PRO installation.
+1. Create a dedicated Supabase project for this BOOKLY PRO installation.
 2. Open the SQL Editor and run `database/schema.sql`.
-3. In Authentication settings, configure your site URL and allowed redirect URLs for your hosted domain.
+3. Configure the Supabase Auth site URL and allowed redirect URLs for your hosted domain.
 4. Enable email confirmation and configure a production SMTP provider before accepting real users.
 5. Copy `config.example.js` to `config.js`.
 6. Add your Supabase project URL and publishable key to `config.js`. The publishable key is intended for browser use; never paste a service-role or secret key into this file.
-7. Deploy the Edge Function folder `supabase/functions/bookly-public-booking` as `bookly-public-booking` with JWT verification disabled only for this public endpoint. The function itself validates inputs and uses the server-side service role secret. Keep the service role secret in Supabase Function Secrets only.
-8. Set Edge Function secrets `RESEND_API_KEY` and `BOOKLY_MAIL_FROM` if you want transactional booking emails. Verify the sender domain with Resend first.
+7. Deploy `supabase/functions/bookly-public-booking` as `bookly-public-booking` with JWT verification disabled for this public endpoint. The function validates input and uses the server-side service role secret. Keep the service role secret in Supabase Function Secrets only.
+8. Optionally set `RESEND_API_KEY` and `BOOKLY_MAIL_FROM` Edge Function secrets for transactional booking emails. Verify the sender domain with Resend first.
 9. Upload the contents of this folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, set business details and opening hours, then add services. Share the generated `booking.html?business=your-slug` URL with customers.
 
@@ -57,7 +57,7 @@ The SQL function `public.create_public_booking` is executable only by `service_r
 ## Email and production notes
 Resend integration is optional. Configure a verified sender domain and secrets to send the request receipt to the customer and a copy to the business contact email. Email delivery should be monitored separately; a booking remains saved even if the email provider is unavailable.
 
-Before production launch, the seller/deployer must also configure SMTP for Supabase Auth, privacy/terms pages, backups, rate limiting or CAPTCHA for public forms, monitoring, and local legal compliance (including GDPR notices, retention and data-subject request handling). Email, CAPTCHA and hosting provider accounts are not included.
+Before production launch, configure SMTP for Supabase Auth, privacy/terms pages, backups, rate limiting or CAPTCHA for public forms, monitoring, and local legal compliance (including GDPR notices, retention and data-subject request handling). Email, CAPTCHA and hosting provider accounts are not included.
 
 ## Demo mode
 `index.html` is a front-end demonstration with sample records stored in the visitor's browser. It is intentionally separate from the production owner workspace and public booking flow.
@@ -69,6 +69,7 @@ Before production launch, the seller/deployer must also configure SMTP for Supab
 - `config.example.js` — safe client configuration template
 - `database/schema.sql` — production schema and access policies
 - `supabase/functions/bookly-public-booking/index.ts` — server-side public booking endpoint
+- `MARKETPLACE-LISTING.md` — prepared listing copy and release checklist
 
 ## Support
 The package is provided as source code. Buyers must supply their own Supabase, hosting and (optional) email provider accounts and configure their environment as described above.
