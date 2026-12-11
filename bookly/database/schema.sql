@@ -84,13 +84,16 @@ with check (exists(select 1 from public.businesses b where b.id=business_id and 
 
 grant select,insert,update,delete on public.businesses,public.services,public.business_hours,public.bookings to authenticated;
 grant usage on schema public to anon,authenticated;
-grant select on public.services to anon;
-grant select on public.businesses to anon;
-grant select on public.business_hours to anon;
--- Public reads are deliberately limited by RLS policies below to active service catalogue,
--- business public profile and opening hours. Customer and booking rows remain private.
+grant select on public.services to anon,authenticated;
+grant select on public.business_hours to anon,authenticated;
+-- Expose only non-sensitive business profile fields through a narrow public view.
+-- The underlying businesses table remains owner-only; owner_id and contact details are not public.
+revoke all on public.businesses from anon;
 drop policy if exists "public can view business public details" on public.businesses;
-create policy "public can view business public details" on public.businesses for select to anon,authenticated using (true);
+drop view if exists public.public_businesses;
+create view public.public_businesses as
+  select id,name,slug,timezone from public.businesses;
+grant select on public.public_businesses to anon,authenticated;
 drop policy if exists "public can view active services" on public.services;
 create policy "public can view active services" on public.services for select to anon,authenticated using (is_active=true);
 drop policy if exists "public can view business hours" on public.business_hours;
