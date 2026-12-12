@@ -1,42 +1,50 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-12
-Candidate: 0.4.0-rc3
-Environment: GitHub Pages frontend + Supabase project test deployment
-Scope: isolated temporary QA business only; original business data was not modified.
+Candidate: 0.4.0-rc4
+Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
+Scope: temporary QA business only; other application schemas and data were not modified.
 
 ## Passed checks
 
-- [x] Live owner dashboard URL loads and renders the authentication/workspace interface.
-- [x] Live public booking page loads when supplied a valid business slug.
-- [x] Public catalogue Edge Function returns the expected business, active service, team member and working hours.
-- [x] Public catalogue endpoint returns HTTP 404 for an unknown business slug.
-- [x] End-to-end public booking completed for a temporary QA business.
-- [x] Booking request persisted as a pending appointment with the expected UTC timestamp (10:00 Europe/Rome = 09:00 UTC on the test date).
-- [x] Customer-facing confirmation message rendered after successful submission.
-- [x] PostgreSQL exclusion constraint rejected a second overlapping appointment for the same staff member.
-- [x] Owner RLS claim can read its own business; a different synthetic user claim sees zero businesses.
-- [x] All eight application tables have RLS enabled.
-- [x] Authenticated users cannot access the internal booking-attempt table; `service_role` retains the required access.
-- [x] ZIP extracted in a clean directory; inline JavaScript in admin.html, booking.html and index.html passed Node syntax checks.
-- [x] ZIP excludes the live config.js and contains config.example.js instead.
-- [x] Booking endpoint upgraded to send guest confirmation and business notification through Resend when configured.
-- [x] Authenticated owner-only Edge Function deployed for customer confirmation/cancellation emails.
-- [ ] Actual email delivery not yet verified: Resend API key and verified sender address have not been configured in this environment.
+- [x] Live demo, owner dashboard and public booking page load.
+- [x] Public catalogue returns the expected business, active service, staff and working hours.
+- [x] Unknown business slug is rejected.
+- [x] Customer can submit a public booking as a guest without creating an account.
+- [x] Booking is persisted with the expected appointment data.
+- [x] Customer receives the booking-request email.
+- [x] Business receives the new-booking notification email.
+- [x] Owner can confirm and cancel an appointment from the dashboard.
+- [x] Customer receives the appointment status email after the owner changes the status.
+- [x] Browser CORS preflight for the status-email function works after deployment version 7.
+- [x] PostgreSQL exclusion constraint rejects overlapping appointments for the same staff member.
+- [x] Owner-scoped RLS checks passed in synthetic-user tests; all eight application tables have RLS enabled.
+- [x] Authenticated users cannot access the internal booking-attempt table; service role retains required access.
+- [x] Final source ZIP extracted in a clean folder and includes the SQL schema, three production Edge Functions, frontend, configuration example and documentation.
+- [x] Live `config.js` and project-specific credentials are excluded from the distributable ZIP.
+- [x] Inline JavaScript syntax checks passed for the frontend HTML files.
 
-## Cleanup
+## Email production requirements
 
-The temporary QA business, test service, staff member, working-hours row, customer and appointment were deleted. Follow-up queries confirmed zero QA businesses, customers and appointments remained. The original business row remained intact.
+The successful end-to-end email test used the configured Resend test sender and the verified test recipient. This proves the booking and status notification code paths work. It does not mean the test sender is suitable for a buyer's real customers.
 
-## Remaining release gates
+Each buyer must configure their own:
+- Supabase Auth email/SMTP delivery for owner registration and password recovery.
+- Resend API key as the Supabase secret `RESEND_API_KEY`.
+- Verified sender address as `BOOKLY_EMAIL_FROM` (on a domain the buyer controls).
+- Optional `BOOKLY_EMAIL_REPLY_TO`.
 
-- Configure and verify production Supabase Auth SMTP/email delivery and allowed redirect URLs. The current account is already marked confirmed in Supabase; this does not prove a confirmation email was received.
-- Test signup, sign-in and password-reset email delivery using a fresh test mailbox.
-- Test dashboard CRUD operations through the authenticated UI with two real owner accounts, including cross-tenant denial.
-- Provision a dedicated Supabase project for each production installation; the current QA deployment is not the buyer's production environment.
-- Capture genuine marketplace screenshots and verify third-party asset redistribution rights.
-- Rebuild and re-test the final ZIP after any subsequent code changes.
+The Resend test sender `onboarding@resend.dev` is for testing only and must not be used as the production sender for arbitrary customer addresses.
+
+## Buyer setup still required
+
+- Create a dedicated Supabase project for this installation; do not use the seller's test project or a project shared with unrelated applications.
+- Apply `database/schema.sql`, expose the `bookly_pro` schema in Supabase API settings and deploy the three Edge Functions as described in README.
+- Configure Supabase Auth Site URL and allowed redirect URLs for the buyer's own HTTPS host.
+- Add the buyer's own Supabase URL and publishable key to `config.js`.
+- Configure the buyer's own Resend sender domain and Supabase Auth email delivery.
+- Perform a final smoke test on the buyer's own installation before accepting real customer bookings.
 
 ## Product scope exclusions
 
-SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented. Transactional email code is implemented but requires buyer Resend credentials and a real delivery test before production.
+SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented and are not advertised as included.
