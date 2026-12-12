@@ -1,4 +1,4 @@
--- BOOKLY PRO 0.4.0-rc5 — dedicated Supabase schema
+-- BOOKLY PRO 0.4.0-rc6 — dedicated Supabase schema
 -- Run only in a NEW, dedicated Supabase project. Never run in a project shared with other apps.
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
@@ -80,6 +80,7 @@ create index if not exists working_hours_staff_business_idx on bookly_pro.workin
 create unique index if not exists working_hours_business_day_unique on bookly_pro.working_hours(business_id,weekday) where staff_id is null;
 create unique index if not exists working_hours_staff_day_unique on bookly_pro.working_hours(business_id,staff_id,weekday) where staff_id is not null;
 create index if not exists blocked_times_staff_business_idx on bookly_pro.blocked_times(staff_id,business_id);
+create index if not exists blocked_times_business_id_idx on bookly_pro.blocked_times(business_id);
 create index if not exists public_booking_attempts_created_at_idx on bookly_pro.public_booking_attempts(created_at);
 alter table bookly_pro.appointments add constraint appointments_staff_no_overlap
  exclude using gist (staff_id with =, tstzrange(starts_at,ends_at,'[)') with &&)
