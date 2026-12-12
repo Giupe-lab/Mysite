@@ -35,7 +35,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Supabase project with PostgreSQL, Auth and Edge Functions
 - Static web hosting with HTTPS
 - Supabase publishable key and project URL
-- No external email provider required for booking notifications in this candidate; production Auth email delivery must be configured
+- Resend account, API key and verified sender domain for booking notifications\n- Production Supabase Auth email delivery for owner registration and password recovery
 - Modern browser
 
 ### What is included
