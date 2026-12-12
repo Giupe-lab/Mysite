@@ -81,7 +81,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 ## Release gate — do not publish until all are checked
 - [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
-- [ ] Configure Resend secrets and verify actual customer/business email delivery
+- [x] Booking-request and appointment status email flows tested end-to-end with the verified Resend test recipient; buyer must configure a verified production sender domain
 - [ ] Authentication sign-up/sign-in tested
 - [ ] Business profile and opening hours tested
 - [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
