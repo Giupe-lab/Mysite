@@ -22,7 +22,9 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Weekly business hours configuration
 - Owner booking dashboard and appointment register
 - Confirm and cancel booking requests
-- Public customer booking request form; customers book as guests without creating an account\n- Automatic email to customer and business when a booking request is submitted\n- Automatic customer email when the owner confirms or cancels an appointment
+- Public customer booking request form; customers book as guests without creating an account
+- Automatic email to customer and business when a booking request is submitted
+- Automatic customer email when the owner confirms or cancels an appointment
 - Server-side validation of service, opening hours and slot conflicts
 - Tenant-aware PostgreSQL schema and Row Level Security policies
 - Public booking catalogue and server-side booking submission endpoints
@@ -39,7 +41,8 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 ### What is included
 - HTML, CSS and JavaScript source files
 - Supabase SQL schema and RLS policies
-- Public catalogue and booking Edge Function sources\n- Authenticated appointment status email Edge Function
+- Public catalogue and booking Edge Function sources
+- Authenticated appointment status email Edge Function
 - Configuration example
 - Installation and deployment guide
 - Interactive front-end demo with sample data
@@ -76,7 +79,8 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 
 ## Release gate — do not publish until all are checked
 - [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
-- [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed\n- [ ] Configure Resend secrets and verify actual customer/business email delivery
+- [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
+- [ ] Configure Resend secrets and verify actual customer/business email delivery
 - [ ] Authentication sign-up/sign-in tested
 - [ ] Business profile and opening hours tested
 - [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
