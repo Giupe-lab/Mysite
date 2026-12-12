@@ -2,6 +2,9 @@
 
 BOOKLY PRO is a responsive, self-hostable appointment booking application for independent professionals and small businesses.
 
+## Release
+- Package version: 1.0.0 (source alignment in progress; complete end-to-end acceptance testing before marketplace publication).
+
 ## Live preview
 - Demo: https://giupe-lab.github.io/Mysite/bookly/
 - Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
@@ -33,7 +36,8 @@ The public preview is hosted as a static GitHub Pages site. To enable the connec
 4. Enable email confirmation and configure a production SMTP provider before accepting real users.
 5. Copy `config.example.js` to `config.js`.
 6. Add your Supabase project URL and publishable key to `config.js`. The publishable key is intended for browser use; never paste a service-role or secret key into this file.
-7. Deploy `supabase/functions/bookly-public-booking` as `bookly-public-booking` with JWT verification disabled for this public endpoint. The function validates input and uses the server-side service role secret. Keep the service role secret in Supabase Function Secrets only.
+7. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas. Ensure the SQL grants in `database/schema.sql` have been applied.
+8. Deploy both `supabase/functions/bookly-public-catalog` and `supabase/functions/bookly-public-booking` with JWT verification disabled for these public endpoints. Both functions use the server-side service role secret. Keep that secret only in Supabase Function Secrets; never put it in `config.js`.
 8. Optionally set `RESEND_API_KEY` and `BOOKLY_MAIL_FROM` Edge Function secrets for transactional booking emails. Verify the sender domain with Resend first.
 9. Upload the contents of this folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, set business details and opening hours, then add services. Share the generated `booking.html?business=your-slug` URL with customers.
@@ -68,6 +72,7 @@ Before production launch, configure SMTP for Supabase Auth, privacy/terms pages,
 - `booking.html` — public booking request page
 - `config.example.js` — safe client configuration template
 - `database/schema.sql` — production schema and access policies
+- `supabase/functions/bookly-public-catalog/index.ts` — public catalogue and availability endpoint
 - `supabase/functions/bookly-public-booking/index.ts` — server-side public booking endpoint
 - `MARKETPLACE-LISTING.md` — prepared listing copy and release checklist
 
