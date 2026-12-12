@@ -1,0 +1,29 @@
+name: Build BOOKLY PRO release ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "bookly/**"
+      - ".github/workflows/bookly-release-zip.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Create distributable archive
+        run: |
+          zip -r BOOKLY_PRO_source.zip bookly -x "bookly/config.js"
+          unzip -l BOOKLY_PRO_source.zip
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: BOOKLY_PRO_source
+          path: BOOKLY_PRO_source.zip
+          if-no-files-found: error
+          retention-days: 14
