@@ -1,101 +1,79 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
-
-const cors = {
+const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Content-Type": "application/json",
 };
-
-const reply = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
-
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return reply({ error: "METHOD_NOT_ALLOWED" }, 405);
-
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
     const body = await req.json();
-    const businessSlug = String(body.business_slug ?? "").trim().toLowerCase();
-    const serviceId = String(body.service_id ?? "");
-    const name = String(body.customer_name ?? "").trim();
-    const email = String(body.customer_email ?? "").trim().toLowerCase();
-    const phone = String(body.customer_phone ?? "").trim();
-    const notes = String(body.customer_notes ?? "").trim();
-    const date = String(body.date ?? "");
-    const time = String(body.time ?? "");
+    if (body.website) return reply({ ok: true, message: "Request received" });
+    const { slug, service_id, staff_id, starts_at, full_name, email, phone, customer_note } = body;
+    if (![slug, service_id, staff_id, starts_at, full_name, email].every((v) => typeof v === "string" && v.trim())) return reply({ error: "Please complete all required fields." }, 400);
+    if (slug.length > 100 || full_name.length > 120 || email.length > 254 || (phone && phone.length > 40) || (customer_note && customer_note.length > 1000)) return reply({ error: "One or more fields are too long." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
+    const start = new Date(starts_at);
+    if (!Number.isFinite(start.getTime()) || start <= new Date() || start > new Date(Date.now() + 180 * 86400000)) return reply({ error: "Choose a valid date within the next 180 days." }, 400);
 
-    if (!/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(businessSlug)) return reply({ error: "INVALID_BUSINESS" }, 400);
-    if (!/^[0-9a-f-]{36}$/i.test(serviceId)) return reply({ error: "INVALID_SERVICE" }, 400);
-    if (name.length < 2 || name.length > 120) return reply({ error: "INVALID_NAME" }, 400);
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "INVALID_EMAIL" }, 400);
-    if (phone.length > 40 || notes.length > 1000) return reply({ error: "INVALID_INPUT" }, 400);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return reply({ error: "INVALID_DATE_TIME" }, 400);
+    const url = Deno.env.get("SUPABASE_URL") ?? "";
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY") ?? "";
+    if (!url || !key) return reply({ error: "Booking service is not configured." }, 500);
+    const admin = createClient(url, key, { db: { schema: "bookly_pro" }, auth: { persistSession: false, autoRefreshToken: false } });
 
-    const url = Deno.env.get("SUPABASE_URL");
-    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    if (!url || !key) return reply({ error: "SERVER_NOT_CONFIGURED" }, 500);
+    const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
+    const ipHash = await sha256(ip);
+    const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+    const { count, error: rateError } = await admin.from("public_booking_attempts").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
+    if (rateError) throw rateError;
+    if ((count ?? 0) >= 8) return reply({ error: "Too many booking attempts. Please wait a few minutes and try again." }, 429);
+    const { error: logError } = await admin.from("public_booking_attempts").insert({ ip_hash: ipHash });
+    if (logError) throw logError;
 
-    const admin = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: business, error: businessError } = await admin.from("businesses")
-      .select("id,name,timezone,contact_email").eq("slug", businessSlug).maybeSingle();
-    if (businessError || !business) return reply({ error: "BUSINESS_NOT_FOUND" }, 404);
+    const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name").eq("slug", slug).maybeSingle();
+    if (businessError || !business) return reply({ error: "Business not found." }, 404);
+    const { data: service, error: serviceError } = await admin.from("services").select("id,name,duration_minutes,active").eq("id", service_id).eq("business_id", business.id).eq("active", true).maybeSingle();
+    if (serviceError || !service) return reply({ error: "Selected service is unavailable." }, 400);
+    const { data: staff, error: staffError } = await admin.from("staff").select("id,display_name,active").eq("id", staff_id).eq("business_id", business.id).eq("active", true).maybeSingle();
+    if (staffError || !staff) return reply({ error: "Selected team member is unavailable." }, 400);
 
-    // Build an ISO timestamp using the business timezone's UTC offset for the requested local time.
-    const localAsUtc = new Date(date + "T" + time + ":00Z");
-    const fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone: business.timezone, timeZoneName: "shortOffset",
-      year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit",
-      minute: "2-digit", hourCycle: "h23"
-    });
-    const parts = Object.fromEntries(fmt.formatToParts(localAsUtc).map(p => [p.type, p.value]));
-    const represented = Date.UTC(Number(parts.year), Number(parts.month)-1, Number(parts.day), Number(parts.hour), Number(parts.minute));
-    const offsetMinutes = (represented - localAsUtc.getTime()) / 60000;
-    const startsAt = new Date(localAsUtc.getTime() - offsetMinutes * 60000).toISOString();
+    const end = new Date(start.getTime() + service.duration_minutes * 60000);
+    const tz = business.timezone || "Europe/Rome";
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(start);
+    const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+    const weekday = ({ Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 } as Record<string, number>)[get("weekday")];
+    const localStart = get("hour") + ":" + get("minute");
+    const endParts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(end);
+    const endTime = (endParts.find((p) => p.type === "hour")?.value ?? "00") + ":" + (endParts.find((p) => p.type === "minute")?.value ?? "00");
+    const { data: hours, error: hoursError } = await admin.from("working_hours").select("staff_id,opens_at,closes_at").eq("business_id", business.id).eq("weekday", weekday).eq("active", true).or(`staff_id.is.null,staff_id.eq.${staff_id}`);
+    if (hoursError) throw hoursError;
+    const validHours = (hours ?? []).filter((h) => h.staff_id === staff_id).concat((hours ?? []).filter((h) => h.staff_id === null));
+    if (!validHours.some((h) => localStart >= String(h.opens_at).slice(0,5) && endTime <= String(h.closes_at).slice(0,5))) return reply({ error: "This time is outside the team's working hours." }, 409);
 
-    const { data: bookingId, error } = await admin.rpc("create_public_booking", {
-      p_business_id: business.id,
-      p_service_id: serviceId,
-      p_customer_name: name,
-      p_customer_email: email,
-      p_customer_phone: phone || null,
-      p_starts_at: startsAt,
-      p_customer_notes: notes || null
-    });
-    if (error) {
-      const known = ["BUSINESS_NOT_FOUND","SERVICE_NOT_AVAILABLE","BOOKING_IN_PAST","BUSINESS_CLOSED","OUTSIDE_BUSINESS_HOURS","SLOT_UNAVAILABLE"];
-      const code = known.find(k => error.message?.includes(k));
-      return reply({ error: code ?? "BOOKING_FAILED" }, code === "SLOT_UNAVAILABLE" ? 409 : 400);
+    const { data: blocked, error: blockedError } = await admin.from("blocked_times").select("id").eq("business_id", business.id).lt("starts_at", end.toISOString()).gt("ends_at", start.toISOString()).or(`staff_id.is.null,staff_id.eq.${staff_id}`).limit(1);
+    if (blockedError) throw blockedError;
+    if (blocked?.length) return reply({ error: "This time is not available." }, 409);
+    const { data: conflicts, error: conflictError } = await admin.from("appointments").select("id").eq("business_id", business.id).eq("staff_id", staff_id).neq("status", "cancelled").lt("starts_at", end.toISOString()).gt("ends_at", start.toISOString()).limit(1);
+    if (conflictError) throw conflictError;
+    if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
+
+    const { data: customer, error: customerError } = await admin.from("customers").insert({ business_id: business.id, full_name: full_name.trim(), email: email.trim().toLowerCase(), phone: phone?.trim() || null }).select("id").single();
+    if (customerError) throw customerError;
+    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customer.id, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "pending", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
+    if (appointmentError) {
+      await admin.from("customers").delete().eq("id", customer.id).eq("business_id", business.id);
+      if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
+      throw appointmentError;
     }
-    // Optional transactional email delivery through Resend. Configure these secrets in
-    // Supabase Edge Function secrets; booking creation still succeeds if email is not configured.
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    const mailFrom = Deno.env.get("BOOKLY_MAIL_FROM");
-    let notificationsSent = false;
-    if (resendKey && mailFrom) {
-      const subject = "Booking request received — " + business.name;
-      const text = [
-        "Hello " + name + ",",
-        "",
-        "Your appointment request has been received by " + business.name + ".",
-        "Requested date: " + date + " at " + time,
-        "Status: Pending confirmation",
-        "",
-        "The business will contact you to confirm the appointment.",
-        "",
-        "BOOKLY PRO"
-      ].join("\\n");
-      const recipients = [email];
-      if (business.contact_email && business.contact_email.toLowerCase() !== email) recipients.push(business.contact_email);
-      const mail = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: mailFrom, to: recipients, subject, text })
-      });
-      notificationsSent = mail.ok;
-    }
-    return reply({ success: true, booking_id: bookingId, status: "pending", notifications_sent: notificationsSent }, 201);
-  } catch (_error) {
-    return reply({ error: "INVALID_REQUEST" }, 400);
+    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name });
+  } catch (error) {
+    console.error("public-booking error", error);
+    return reply({ error: "Unable to complete the booking right now. Please try again." }, 500);
   }
 });
