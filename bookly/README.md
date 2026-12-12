@@ -3,7 +3,7 @@
 BOOKLY PRO is a responsive, self-hosted appointment booking application for independent professionals and small businesses.
 
 ## Release status
-- Candidate: 0.4.0-rc2
+- Candidate: 0.4.0-rc3
 - Public booking flow, overlap protection, owner-scope RLS checks and clean ZIP extraction have passed QA. See `QA-REPORT.md`.
 - This is still a release candidate, not yet an approved commercial release; see the remaining release gates.
 - Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
@@ -22,7 +22,8 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Team member management
 - Weekly opening hours and unavailable time blocks
 - Owner booking register with confirm/cancel actions
-- Public customer booking form with live availability and no customer account requirement\n- Transactional emails to customer and business on booking request, plus customer email on confirmation/cancellation (Resend)
+- Public customer booking form with live availability and no customer account requirement
+- Transactional emails to customer and business on booking request, plus customer email on confirmation/cancellation (Resend)
 - Server-side validation of services, team member, schedule and overlapping bookings
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
@@ -46,14 +47,16 @@ The interactive demo uses sample records in the visitor's browser. The connected
 8. Deploy `bookly-public-catalog` and `bookly-public-booking` with JWT verification disabled. Deploy `bookly-appointment-status-email` with JWT verification enabled; it checks the signed-in owner against the appointment's business.
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
-11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM` (a sender address on your verified domain), and optionally `BOOKLY_EMAIL_REPLY_TO`. Do not put these values in `config.js` or frontend code.\n12. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
+11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM` (a sender address on your verified domain), and optionally `BOOKLY_EMAIL_REPLY_TO`. Do not put these values in `config.js` or frontend code.
+12. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
 
 ## Edge Function deployment
 From a terminal with the Supabase CLI installed and linked to the dedicated project:
 
 ```bash
 supabase functions deploy bookly-public-catalog --no-verify-jwt
-supabase functions deploy bookly-public-booking --no-verify-jwt\nsupabase functions deploy bookly-appointment-status-email
+supabase functions deploy bookly-public-booking --no-verify-jwt
+supabase functions deploy bookly-appointment-status-email
 ```
 
 The functions require the built-in server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment values. Never expose the service-role key in `config.js`, HTML, JavaScript, GitHub Pages or screenshots.
@@ -80,7 +83,8 @@ Before accepting real bookings, configure Auth email delivery, backups, privacy 
 - `config.example.js` — safe browser configuration template
 - `database/schema.sql` — schema, constraints, grants and RLS policies
 - `supabase/functions/bookly-public-catalog/index.ts` — public catalogue and availability endpoint
-- `supabase/functions/bookly-public-booking/index.ts` — server-side booking endpoint and booking-request emails\n- `supabase/functions/bookly-appointment-status-email/index.ts` — authenticated customer confirmation/cancellation emails
+- `supabase/functions/bookly-public-booking/index.ts` — server-side booking endpoint and booking-request emails
+- `supabase/functions/bookly-appointment-status-email/index.ts` — authenticated customer confirmation/cancellation emails
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
