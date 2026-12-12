@@ -16,7 +16,7 @@ BOOKLY PRO is a responsive appointment and booking management web application de
 The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and a server-side Edge Function. Booking requests are validated on the server against the business schedule and existing pending or confirmed appointments to prevent overlapping reservations.
 
 ### Main features
-- Owner account registration and sign-in with Supabase Auth
+- Owner account registration, email/password sign-in and password recovery with Supabase Auth
 - Business profile, public booking slug and timezone settings
 - Service catalogue with price, duration and active/inactive status
 - Weekly business hours configuration
