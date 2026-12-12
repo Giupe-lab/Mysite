@@ -1,4 +1,4 @@
--- BOOKLY PRO 1.0.0 — dedicated Supabase schema
+-- BOOKLY PRO 0.4.0-rc2 — dedicated Supabase schema
 -- Run only in a NEW, dedicated Supabase project. Never run in a project shared with other apps.
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
@@ -118,6 +118,8 @@ create policy "service role manages booking attempts" on bookly_pro.public_booki
 
 grant usage on schema bookly_pro to authenticated, service_role;
 grant select,insert,update,delete on all tables in schema bookly_pro to authenticated, service_role;
+-- Booking-attempt fingerprints are internal anti-abuse telemetry; only service_role may access them.
+revoke all on bookly_pro.public_booking_attempts from authenticated;
 alter default privileges in schema bookly_pro grant select,insert,update,delete on tables to authenticated,service_role;
 
 create or replace function bookly_pro.prune_public_booking_attempts()
