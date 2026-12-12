@@ -1,7 +1,7 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-12
-Candidate: 0.4.0-rc2
+Candidate: 0.4.0-rc3
 Environment: GitHub Pages frontend + Supabase project test deployment
 Scope: isolated temporary QA business only; original business data was not modified.
 
@@ -19,7 +19,10 @@ Scope: isolated temporary QA business only; original business data was not modif
 - [x] All eight application tables have RLS enabled.
 - [x] Authenticated users cannot access the internal booking-attempt table; `service_role` retains the required access.
 - [x] ZIP extracted in a clean directory; inline JavaScript in admin.html, booking.html and index.html passed Node syntax checks.
-- [x] ZIP excludes the live config.js and contains config.example.js instead.\n- [x] Booking endpoint upgraded to send guest confirmation and business notification through Resend when configured.\n- [x] Authenticated owner-only Edge Function deployed for customer confirmation/cancellation emails.\n- [ ] Actual email delivery not yet verified: Resend API key and verified sender address have not been configured in this environment.
+- [x] ZIP excludes the live config.js and contains config.example.js instead.
+- [x] Booking endpoint upgraded to send guest confirmation and business notification through Resend when configured.
+- [x] Authenticated owner-only Edge Function deployed for customer confirmation/cancellation emails.
+- [ ] Actual email delivery not yet verified: Resend API key and verified sender address have not been configured in this environment.
 
 ## Cleanup
 
