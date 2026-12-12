@@ -49,7 +49,7 @@ footer{padding:30px 0 40px;border-top:1px solid var(--line);color:#8292a8;font:1
 </main>
 <footer><div class="wrap foot"><span>© 2026 KLYRO CRM</span><span><a href="https://www.codester.com/items/79054/klyro-crm-javascript-cloud-crm?ref=giuseppedattilo">Buy KLYRO on Codester</a> · <a href="https://www.codester.com/items/79054/klyro-crm-javascript-cloud-crm?ref=giuseppedattilo">Buy on Codester</a></span></div></footer>
 
-<!-- Google Analytics 4 — G-9B1MWQ3J8K; analytics loads only after explicit consent -->
+<!-- Google Analytics 4 — consent-gated, product-aware tracking -->
 <style>
 #nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090a866;border-radius:14px;background:#101827;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
 #nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
@@ -63,17 +63,16 @@ footer{padding:30px 0 40px;border-top:1px solid var(--line);color:#8292a8;font:1
 </style>
 <div id="nx-consent" role="dialog" aria-live="polite" aria-label="Privacy preferences">
   <strong>Privacy preferences</strong>
-  <p>This site uses Google Analytics only if you consent, to measure visits and interactions. You can reject analytics cookies and continue browsing.</p>
-  <div class="nx-actions">
-    <button class="nx-yes" id="nx-accept">Accept analytics</button>
-    <button class="nx-no" id="nx-reject">Reject</button>
-  </div>
+  <p>This site uses Google Analytics to measure visits and interactions only after your consent. You can reject analytics cookies and continue browsing.</p>
+  <div class="nx-actions"><button class="nx-yes" id="nx-accept">Accept analytics</button><button class="nx-no" id="nx-reject">Reject</button></div>
 </div>
 <button id="nx-cookie-settings" type="button">Cookie settings</button>
 <script>
 (function(){
-  var GA_ID="G-9B1MWQ3J8K";
-  var PRODUCT="klyro";
+  'use strict';
+  var GA_ID='G-9B1MWQ3J8K';
+  var PRODUCT='klyro';
+  var IS_DEMO=false;
   var KEY='nx_analytics_consent_v1';
   var banner=document.getElementById('nx-consent');
   var settings=document.getElementById('nx-cookie-settings');
@@ -82,20 +81,19 @@ footer{padding:30px 0 40px;border-top:1px solid var(--line);color:#8292a8;font:1
     if(loaded)return;
     loaded=true;
     window.dataLayer=window.dataLayer||[];
-    function gtag(){dataLayer.push(arguments);}
-    window.gtag=gtag;
-    gtag('consent','default',{
-      analytics_storage:'granted',
-      ad_storage:'denied',
-      ad_user_data:'denied',
-      ad_personalization:'denied'
-    });
-    gtag('js',new Date());
-    gtag('config',GA_ID,{send_page_view:true});
-    var s=document.createElement('script');
-    s.async=true;
-    s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
-    document.head.appendChild(s);
+    window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    window.gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    var script=document.createElement('script');
+    script.async=true;
+    script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+    script.onerror=function(){loaded=false;};
+    document.head.appendChild(script);
+    window.gtag('event','page_view',{page_title:document.title,page_location:location.href,page_path:location.pathname,product:PRODUCT,page_type:IS_DEMO?'demo':'landing'});
+    if(IS_DEMO){
+      window.gtag('event','demo_open',{product:PRODUCT,page_location:location.href,page_title:document.title});
+    }
   }
   function show(){banner.style.display='block';}
   function hide(){banner.style.display='none';}
@@ -103,6 +101,7 @@ footer{padding:30px 0 40px;border-top:1px solid var(--line);color:#8292a8;font:1
     try{localStorage.setItem(KEY,value);}catch(e){}
     hide();
     if(value==='granted')loadAnalytics();
+    else if(window.gtag){window.gtag('consent','update',{analytics_storage:'denied'});}
   }
   var saved=null;
   try{saved=localStorage.getItem(KEY);}catch(e){}
@@ -111,14 +110,15 @@ footer{padding:30px 0 40px;border-top:1px solid var(--line);color:#8292a8;font:1
   document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
   document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
   settings.addEventListener('click',show);
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('a[href]');
-    if(!a||!window.gtag)return;
-    var href=a.href||'';
-    if(/codester\.com\/items\//i.test(href)){
-      window.gtag('event','codester_click',{product:PRODUCT,destination:href});
-    }else if(/\/crm\/demo\.html|\/erp\/demo\.html/i.test(href)){
-      window.gtag('event','demo_open',{product:PRODUCT,destination:href});
+  document.addEventListener('click',function(event){
+    var link=event.target.closest&&event.target.closest('a[href]');
+    if(!link||!window.gtag)return;
+    var href=link.href||'';
+    if(/(^|\\.)codester\\.com\\/items\\//i.test(href)){
+      window.gtag('event','codester_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
+    }
+    if(/\\/(crm|erp)\\/demo\\.html(?:[?#]|$)/i.test(href)){
+      window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
   },true);
 })();
