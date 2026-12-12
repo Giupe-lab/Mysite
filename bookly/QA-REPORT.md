@@ -17,6 +17,7 @@ Scope: isolated temporary QA business only; original business data was not modif
 - [x] PostgreSQL exclusion constraint rejected a second overlapping appointment for the same staff member.
 - [x] Owner RLS claim can read its own business; a different synthetic user claim sees zero businesses.
 - [x] All eight application tables have RLS enabled.
+- [x] Authenticated users cannot access the internal booking-attempt table; `service_role` retains the required access.
 - [x] ZIP extracted in a clean directory; inline JavaScript in admin.html, booking.html and index.html passed Node syntax checks.
 - [x] ZIP excludes the live config.js and contains config.example.js instead.
 
