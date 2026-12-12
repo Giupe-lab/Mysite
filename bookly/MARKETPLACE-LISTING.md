@@ -25,7 +25,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Public customer booking request form
 - Server-side validation of service, opening hours and slot conflicts
 - Tenant-aware PostgreSQL schema and Row Level Security policies
-- Optional transactional email notifications through Resend
+- Public booking catalogue and server-side booking submission endpoints
 - Responsive desktop and mobile interface
 - Source code and setup documentation included
 
@@ -45,7 +45,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Interactive front-end demo with sample data
 
 ### Important notes
-This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Email delivery requires the buyer's own Resend credentials and verified sender domain. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
+This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Email notifications are not included in the currently verified build; do not advertise email delivery until it is implemented and tested. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
 
 ## Codester upload metadata
 - Category: Scripts & Code → Web Application Development → JavaScript (or HTML if the category selector requires it)
@@ -75,8 +75,8 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - New products must be submitted in Workspace for first review; the Author API is for maintaining existing live products, not creating a new listing.
 
 ## Release gate — do not publish until all are checked
-- [ ] Dedicated Supabase project provisioned and schema applied
-- [ ] Edge Function deployed and secrets configured
+- [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
+- [ ] Both public Edge Functions deployed and service-role secret configured server-side
 - [ ] Authentication sign-up/sign-in tested
 - [ ] Business profile and opening hours tested
 - [ ] Public booking request tested end-to-end
