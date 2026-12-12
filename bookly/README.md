@@ -1,80 +1,86 @@
 # BOOKLY PRO — Appointment & Booking Management System
 
-BOOKLY PRO is a responsive, self-hostable appointment booking application for independent professionals and small businesses.
+BOOKLY PRO is a responsive, self-hosted appointment booking application for independent professionals and small businesses.
 
-## Release
-- Package version: 1.0.0 (source alignment in progress; complete end-to-end acceptance testing before marketplace publication).
+## Release status
+- Candidate: 0.4.0-rc1
+- This is a source-alignment candidate, not yet an approved commercial release.
+- Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
 
 ## Live preview
-- Demo: https://giupe-lab.github.io/Mysite/bookly/
+- Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
 - Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
 - Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
 
-The public preview is hosted as a static GitHub Pages site. To enable the connected workspace, deploy your own Supabase project and configure `config.js`. Never use the demo with real customer data.
+The interactive demo uses sample records in the visitor's browser. The connected workspace and public booking page require a separately configured Supabase project. Never use the sample demo or a shared development project for real customer data.
 
 ## Features
-- Owner sign-up and sign-in using Supabase Auth
-- Business workspace and public booking slug
-- Service catalogue with pricing, duration and active/inactive status
-- Weekly opening hours and timezone setting
-- Owner booking register, pending/confirmed/cancelled statuses
-- Public booking request form
-- Server-side booking validation against service, opening hours and existing bookings
-- Per-business tenant ownership enforced with PostgreSQL Row Level Security
-- Optional transactional email through Resend
+- Owner registration and sign-in with Supabase Auth
+- Business profile, public booking slug and timezone
+- Service catalogue with prices, durations and active/inactive status
+- Team member management
+- Weekly opening hours and unavailable time blocks
+- Owner booking register with confirm/cancel actions
+- Public customer booking form with live availability
+- Server-side validation of services, team member, schedule and overlapping bookings
+- PostgreSQL Row Level Security and business-scoped relationships
+- Request throttling for public booking submissions
 - Responsive desktop and mobile layouts
 
 ## Requirements
-- A Supabase project (PostgreSQL + Auth + Edge Functions)
-- A static web host with HTTPS
-- Optional Resend account and a verified sender domain for transactional email
+- A dedicated Supabase project for this BOOKLY PRO installation
+- A static HTTPS host
+- Supabase project URL and publishable key
+- Supabase Auth email delivery configured for production sign-up
+- A modern browser
 
 ## Installation
-1. Create a dedicated Supabase project for this BOOKLY PRO installation.
+1. Create a dedicated Supabase project. Do not install BOOKLY PRO into a project used by another application.
 2. Open the SQL Editor and run `database/schema.sql`.
-3. Configure the Supabase Auth site URL and allowed redirect URLs for your hosted domain.
-4. Enable email confirmation and configure a production SMTP provider before accepting real users.
-5. Copy `config.example.js` to `config.js`.
-6. Add your Supabase project URL and publishable key to `config.js`. The publishable key is intended for browser use; never paste a service-role or secret key into this file.
-7. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas. Ensure the SQL grants in `database/schema.sql` have been applied.
-8. Deploy both `supabase/functions/bookly-public-catalog` and `supabase/functions/bookly-public-booking` with JWT verification disabled for these public endpoints. Both functions use the server-side service role secret. Keep that secret only in Supabase Function Secrets; never put it in `config.js`.
-8. Optionally set `RESEND_API_KEY` and `BOOKLY_MAIL_FROM` Edge Function secrets for transactional booking emails. Verify the sender domain with Resend first.
-9. Upload the contents of this folder to your HTTPS host.
-10. Open `admin.html`, create an owner account, set business details and opening hours, then add services. Share the generated `booking.html?business=your-slug` URL with customers.
+3. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
+4. In Supabase Auth URL Configuration, set the Site URL and allowed redirect URLs to your hosted domain.
+5. Configure production SMTP/email delivery and decide whether email confirmation is required before accepting real users.
+6. Copy `config.example.js` to `config.js`.
+7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
+8. Deploy both Edge Functions with JWT verification disabled. The endpoints validate requests themselves and use the server-side service role key supplied by the Supabase Edge Function environment.
+9. Upload the contents of the `bookly` folder to your HTTPS host.
+10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
+11. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
 
 ## Edge Function deployment
-Using Supabase CLI from a project linked to your Supabase project:
+From a terminal with the Supabase CLI installed and linked to the dedicated project:
+
 ```bash
+supabase functions deploy bookly-public-catalog --no-verify-jwt
 supabase functions deploy bookly-public-booking --no-verify-jwt
-supabase secrets set RESEND_API_KEY=your_resend_key BOOKLY_MAIL_FROM="BOOKLY PRO <bookings@yourdomain.com>"
 ```
-The SQL function `public.create_public_booking` is executable only by `service_role`; the Edge Function is the only intended public entry point. Do not grant anonymous INSERT access to the bookings table.
+
+The functions require the built-in server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment values. Never expose the service-role key in `config.js`, HTML, JavaScript, GitHub Pages or screenshots.
 
 ## Security model
 - Browser code uses only the Supabase publishable key.
-- The service-role key is used only inside the Edge Function environment.
-- RLS restricts businesses, services, opening hours and bookings to their owner; the public booking view exposes only non-sensitive business identity fields.
-- Public users can read active services and opening hours but cannot read customer bookings.
-- Booking creation is server-side and checks the business schedule and overlapping pending/confirmed bookings while locking the business row.
+- Owner data is protected by RLS policies scoped to the authenticated owner.
+- Public visitors do not receive direct access to customer or appointment tables.
+- The public catalogue endpoint returns only business display details, active services/team members, opening hours and occupied time ranges.
+- The booking endpoint validates the request server-side and the database exclusion constraint prevents overlapping appointments for the same team member.
+- Public booking attempts are rate-limited using a hashed network identifier and old attempt records are pruned.
 - Never disable RLS or expose the service-role key.
 
-## Email and production notes
-Resend integration is optional. Configure a verified sender domain and secrets to send the request receipt to the customer and a copy to the business contact email. Email delivery should be monitored separately; a booking remains saved even if the email provider is unavailable.
-
-Before production launch, configure SMTP for Supabase Auth, privacy/terms pages, backups, rate limiting or CAPTCHA for public forms, monitoring, and local legal compliance (including GDPR notices, retention and data-subject request handling). Email, CAPTCHA and hosting provider accounts are not included.
+## Production checklist
+Before accepting real bookings, configure Auth email delivery, backups, privacy information, retention and deletion procedures, monitoring and any anti-bot controls appropriate to the deployment. The seller/buyer must review applicable privacy and consumer law requirements. The package is software source code, not legal advice or a hosted SaaS subscription.
 
 ## Demo mode
-`index.html` is a front-end demonstration with sample records stored in the visitor's browser. It is intentionally separate from the production owner workspace and public booking flow.
+`index.html` is an interactive front-end demonstration with synthetic sample records stored in local browser storage. It does not create real appointments, send email, take payments or reserve a service provider's time.
 
 ## Files
 - `index.html` — interactive demo
 - `admin.html` — connected owner workspace
-- `booking.html` — public booking request page
-- `config.example.js` — safe client configuration template
-- `database/schema.sql` — production schema and access policies
+- `booking.html` — public booking page
+- `config.example.js` — safe browser configuration template
+- `database/schema.sql` — schema, constraints, grants and RLS policies
 - `supabase/functions/bookly-public-catalog/index.ts` — public catalogue and availability endpoint
-- `supabase/functions/bookly-public-booking/index.ts` — server-side public booking endpoint
-- `MARKETPLACE-LISTING.md` — prepared listing copy and release checklist
+- `supabase/functions/bookly-public-booking/index.ts` — server-side booking endpoint
+- `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
-## Support
-The package is provided as source code. Buyers must supply their own Supabase, hosting and (optional) email provider accounts and configure their environment as described above.
+## Important exclusions
+The current candidate does not include payment processing, SMS, Google Calendar synchronization, recurring appointments, native mobile apps or transactional booking email notifications. Do not advertise these features unless they are implemented and tested in a later release.
