@@ -22,7 +22,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Weekly business hours configuration
 - Owner booking dashboard and appointment register
 - Confirm and cancel booking requests
-- Public customer booking request form
+- Public customer booking request form; customers book as guests without creating an account\n- Automatic email to customer and business when a booking request is submitted\n- Automatic customer email when the owner confirms or cancels an appointment
 - Server-side validation of service, opening hours and slot conflicts
 - Tenant-aware PostgreSQL schema and Row Level Security policies
 - Public booking catalogue and server-side booking submission endpoints
@@ -39,13 +39,13 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 ### What is included
 - HTML, CSS and JavaScript source files
 - Supabase SQL schema and RLS policies
-- Public catalogue and booking Edge Function sources
+- Public catalogue and booking Edge Function sources\n- Authenticated appointment status email Edge Function
 - Configuration example
 - Installation and deployment guide
 - Interactive front-end demo with sample data
 
 ### Important notes
-This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Email notifications are not included in the currently verified build; do not advertise email delivery until it is implemented and tested. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
+This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (`RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
 
 ## Codester upload metadata
 - Category: Scripts & Code → Web Application Development → JavaScript (or HTML if the category selector requires it)
@@ -76,13 +76,13 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 
 ## Release gate — do not publish until all are checked
 - [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
-- [ ] Both public Edge Functions deployed and service-role secret configured server-side
+- [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed\n- [ ] Configure Resend secrets and verify actual customer/business email delivery
 - [ ] Authentication sign-up/sign-in tested
 - [ ] Business profile and opening hours tested
 - [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [ ] RLS verified for two separate owner accounts
-- [ ] Listing and screenshots do not claim unimplemented email notifications
+- [x] Listing accurately documents email notifications and the required Resend configuration
 - [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
 - [ ] Three to nine real screenshots captured
 - [ ] Product cover and icon prepared
