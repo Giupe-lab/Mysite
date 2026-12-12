@@ -1,7 +1,7 @@
 # BOOKLY PRO — Marketplace Listing Pack
 
 Product name: BOOKLY PRO — Appointment & Booking Management System
-Suggested launch price: USD 29 (confirm platform currency, taxes and licensing before publishing)
+Suggested launch price: USD 29 (indicative only; confirm platform currency, taxes and licensing before publishing)
 Product type: Original web application source code
 Demo: https://giupe-lab.github.io/Mysite/bookly/
 Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
@@ -33,13 +33,13 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Supabase project with PostgreSQL, Auth and Edge Functions
 - Static web hosting with HTTPS
 - Supabase publishable key and project URL
-- Optional Resend account and verified sender domain for transactional email
+- No external email provider required for booking notifications in this candidate; production Auth email delivery must be configured
 - Modern browser
 
 ### What is included
 - HTML, CSS and JavaScript source files
 - Supabase SQL schema and RLS policies
-- Public booking Edge Function source
+- Public catalogue and booking Edge Function sources
 - Configuration example
 - Installation and deployment guide
 - Interactive front-end demo with sample data
@@ -82,7 +82,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [ ] Public booking request tested end-to-end
 - [ ] Overlapping booking attempts tested (one must be rejected)
 - [ ] RLS verified for two separate owner accounts
-- [ ] Email notification tested, or listing clearly marks email as optional
+- [ ] Listing and screenshots do not claim unimplemented email notifications
 - [ ] Final ZIP extracted and tested from a clean folder
 - [ ] Three to nine real screenshots captured
 - [ ] Product cover and icon prepared
