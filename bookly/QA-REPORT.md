@@ -1,7 +1,7 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-12
-Candidate: 0.4.0-rc6
+Candidate: 0.4.0-rc7
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
 
@@ -21,6 +21,7 @@ Scope: temporary QA business only; other application schemas and data were not m
 - [x] Added a dedicated `blocked_times(business_id)` index to cover the business foreign key and tenant-scoped blocked-time queries; applied and verified on the QA database.
 - [x] Owner-scoped RLS impersonation test: owner sees their business; a different authenticated UUID sees zero businesses. All eight application tables have RLS enabled.
 - [x] Booking form escapes API-provided service and team-member names before inserting option HTML.
+- [x] Password-recovery redirect now uses the current installation host/path instead of the seller's demo URL.
 - [x] Authenticated users cannot access the internal booking-attempt table; service role retains required access.
 - [x] Final source ZIP extracted in a clean folder and includes the SQL schema, three production Edge Functions, frontend, configuration example and documentation.
 - [x] Live `config.js` and project-specific credentials are excluded from the distributable ZIP.
