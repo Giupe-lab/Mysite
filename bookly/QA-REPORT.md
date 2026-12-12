@@ -19,7 +19,7 @@ Scope: isolated temporary QA business only; original business data was not modif
 - [x] All eight application tables have RLS enabled.
 - [x] Authenticated users cannot access the internal booking-attempt table; `service_role` retains the required access.
 - [x] ZIP extracted in a clean directory; inline JavaScript in admin.html, booking.html and index.html passed Node syntax checks.
-- [x] ZIP excludes the live config.js and contains config.example.js instead.
+- [x] ZIP excludes the live config.js and contains config.example.js instead.\n- [x] Booking endpoint upgraded to send guest confirmation and business notification through Resend when configured.\n- [x] Authenticated owner-only Edge Function deployed for customer confirmation/cancellation emails.\n- [ ] Actual email delivery not yet verified: Resend API key and verified sender address have not been configured in this environment.
 
 ## Cleanup
 
@@ -36,4 +36,4 @@ The temporary QA business, test service, staff member, working-hours row, custom
 
 ## Product scope exclusions
 
-Appointment confirmation emails, SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented in this candidate and must not be advertised as included.
+SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented. Transactional email code is implemented but requires buyer Resend credentials and a real delivery test before production.
