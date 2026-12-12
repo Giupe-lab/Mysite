@@ -15,7 +15,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 The interactive demo uses sample records in the visitor's browser. The connected workspace and public booking page require a separately configured Supabase project. Never use the sample demo or a shared development project for real customer data.
 
 ## Features
-- Owner registration and sign-in with Supabase Auth
+- Owner registration, email/password sign-in and password recovery with Supabase Auth
 - Business profile, public booking slug and timezone
 - Service catalogue with prices, durations and active/inactive status
 - Team member management
@@ -39,7 +39,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 2. Open the SQL Editor and run `database/schema.sql`.
 3. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
 4. In Supabase Auth URL Configuration, set the Site URL and allowed redirect URLs to your hosted domain.
-5. Configure production SMTP/email delivery and decide whether email confirmation is required before accepting real users.
+5. Configure production SMTP/email delivery, allow the dashboard URL in Auth redirect URLs, and decide whether email confirmation is required before accepting real users. The dashboard includes a password-reset flow; confirmation and reset messages still depend on the buyer's SMTP/Auth email configuration.
 6. Copy `config.example.js` to `config.js`.
 7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
 8. Deploy both Edge Functions with JWT verification disabled. The endpoints validate requests themselves and use the server-side service role key supplied by the Supabase Edge Function environment.
