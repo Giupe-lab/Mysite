@@ -43,7 +43,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 5. Configure production SMTP/email delivery for owner sign-up and password recovery. Booking notifications use Resend separately; create a Resend API key and verify a sender domain.
 6. Copy `config.example.js` to `config.js`.
 7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
-8. Deploy both Edge Functions with JWT verification disabled. The endpoints validate requests themselves and use the server-side service role key supplied by the Supabase Edge Function environment.
+8. Deploy `bookly-public-catalog` and `bookly-public-booking` with JWT verification disabled. Deploy `bookly-appointment-status-email` with JWT verification enabled; it checks the signed-in owner against the appointment's business.
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
 11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM` (a sender address on your verified domain), and optionally `BOOKLY_EMAIL_REPLY_TO`. Do not put these values in `config.js` or frontend code.\n12. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
@@ -53,7 +53,7 @@ From a terminal with the Supabase CLI installed and linked to the dedicated proj
 
 ```bash
 supabase functions deploy bookly-public-catalog --no-verify-jwt
-supabase functions deploy bookly-public-booking --no-verify-jwt
+supabase functions deploy bookly-public-booking --no-verify-jwt\nsupabase functions deploy bookly-appointment-status-email
 ```
 
 The functions require the built-in server-side `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` environment values. Never expose the service-role key in `config.js`, HTML, JavaScript, GitHub Pages or screenshots.
@@ -80,7 +80,7 @@ Before accepting real bookings, configure Auth email delivery, backups, privacy 
 - `config.example.js` — safe browser configuration template
 - `database/schema.sql` — schema, constraints, grants and RLS policies
 - `supabase/functions/bookly-public-catalog/index.ts` — public catalogue and availability endpoint
-- `supabase/functions/bookly-public-booking/index.ts` — server-side booking endpoint
+- `supabase/functions/bookly-public-booking/index.ts` — server-side booking endpoint and booking-request emails\n- `supabase/functions/bookly-appointment-status-email/index.ts` — authenticated customer confirmation/cancellation emails
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
