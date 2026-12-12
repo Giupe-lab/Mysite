@@ -5,6 +5,14 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
+async function sendEmail(to: string, subject: string, html: string) {
+  const apiKey = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("BOOKLY_EMAIL_FROM");
+  if (!apiKey || !from || !to) return false;
+  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html, ...(Deno.env.get("BOOKLY_EMAIL_REPLY_TO") ? { reply_to: Deno.env.get("BOOKLY_EMAIL_REPLY_TO") } : {}) }) });
+  if (!response.ok) { console.error("Email provider rejected message", response.status, await response.text()); return false; }
+  return true;
+}
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -36,7 +44,7 @@ Deno.serve(async (req: Request) => {
     const { error: logError } = await admin.from("public_booking_attempts").insert({ ip_hash: ipHash });
     if (logError) throw logError;
 
-    const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name").eq("slug", slug).maybeSingle();
+    const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name,email").eq("slug", slug).maybeSingle();
     if (businessError || !business) return reply({ error: "Business not found." }, 404);
     const { data: service, error: serviceError } = await admin.from("services").select("id,name,duration_minutes,active").eq("id", service_id).eq("business_id", business.id).eq("active", true).maybeSingle();
     if (serviceError || !service) return reply({ error: "Selected service is unavailable." }, 400);
@@ -71,7 +79,13 @@ Deno.serve(async (req: Request) => {
       if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
       throw appointmentError;
     }
-    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name });
+    const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "short" }).format(start);
+    const safeBusiness = esc(business.name), safeCustomer = esc(full_name.trim()), safeService = esc(service.name), safeStaff = esc(staff.display_name), safeDate = esc(dateLabel);
+    const customerEmailSent = await sendEmail(email.trim().toLowerCase(), `Booking request received — ${business.name}`,
+      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>Request received</h2><p>Hello ${safeCustomer},</p><p>Your appointment request with <b>${safeBusiness}</b> has been received and is awaiting confirmation.</p><p><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}</p><p>The business will contact you to confirm the appointment. You do not need to create an account.</p></div>`);
+    const businessEmailSent = business.email ? await sendEmail(business.email, `New booking request — ${business.name}`,
+      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>New appointment request</h2><p>A customer has submitted a booking request.</p><p><b>Customer:</b> ${safeCustomer}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone || "Not provided")}<br><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}<br><b>Notes:</b> ${esc(customer_note || "None")}</p><p>Open your BOOKLY PRO dashboard to confirm or cancel this request.</p></div>`) : false;
+    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, notifications: { customer: customerEmailSent, business: businessEmailSent } });
   } catch (error) {
     console.error("public-booking error", error);
     return reply({ error: "Unable to complete the booking right now. Please try again." }, 500);
