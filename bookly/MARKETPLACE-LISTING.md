@@ -86,7 +86,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [ ] Business profile and opening hours tested
 - [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
-- [ ] RLS verified for two separate owner accounts
+- [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
 - [x] Listing accurately documents email notifications and the required Resend configuration
 - [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
 - [ ] Three to nine real screenshots captured
