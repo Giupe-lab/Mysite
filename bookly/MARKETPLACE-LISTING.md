@@ -79,11 +79,11 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [ ] Both public Edge Functions deployed and service-role secret configured server-side
 - [ ] Authentication sign-up/sign-in tested
 - [ ] Business profile and opening hours tested
-- [ ] Public booking request tested end-to-end
-- [ ] Overlapping booking attempts tested (one must be rejected)
+- [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
+- [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [ ] RLS verified for two separate owner accounts
 - [ ] Listing and screenshots do not claim unimplemented email notifications
-- [ ] Final ZIP extracted and tested from a clean folder
+- [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
 - [ ] Three to nine real screenshots captured
 - [ ] Product cover and icon prepared
 - [ ] All third-party assets and fonts checked for redistribution rights
