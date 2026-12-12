@@ -77,6 +77,8 @@ create index if not exists appointments_customer_business_idx on bookly_pro.appo
 create index if not exists appointments_service_business_idx on bookly_pro.appointments(service_id,business_id);
 create index if not exists appointments_staff_business_idx on bookly_pro.appointments(staff_id,business_id);
 create index if not exists working_hours_staff_business_idx on bookly_pro.working_hours(staff_id,business_id);
+create unique index if not exists working_hours_business_day_unique on bookly_pro.working_hours(business_id,weekday) where staff_id is null;
+create unique index if not exists working_hours_staff_day_unique on bookly_pro.working_hours(business_id,staff_id,weekday) where staff_id is not null;
 create index if not exists blocked_times_staff_business_idx on bookly_pro.blocked_times(staff_id,business_id);
 create index if not exists public_booking_attempts_created_at_idx on bookly_pro.public_booking_attempts(created_at);
 alter table bookly_pro.appointments add constraint appointments_staff_no_overlap
