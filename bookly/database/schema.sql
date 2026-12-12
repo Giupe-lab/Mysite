@@ -1,4 +1,4 @@
--- BOOKLY PRO 0.4.0-rc2 — dedicated Supabase schema
+-- BOOKLY PRO 0.4.0-rc5 — dedicated Supabase schema
 -- Run only in a NEW, dedicated Supabase project. Never run in a project shared with other apps.
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
@@ -132,4 +132,5 @@ create trigger prune_public_booking_attempts_after_insert after insert on bookly
  for each row execute function bookly_pro.prune_public_booking_attempts();
 
 -- In Supabase Dashboard > API Settings, add bookly_pro to Exposed schemas.
--- Deploy both Edge Functions from /supabase/functions with JWT verification disabled.
+-- Deploy bookly-public-catalog and bookly-public-booking with JWT verification disabled.
+-- Deploy bookly-appointment-status-email with JWT verification enabled.
