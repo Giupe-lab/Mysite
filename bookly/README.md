@@ -22,7 +22,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Team member management
 - Weekly opening hours and unavailable time blocks
 - Owner booking register with confirm/cancel actions
-- Public customer booking form with live availability
+- Public customer booking form with live availability and no customer account requirement\n- Transactional emails to customer and business on booking request, plus customer email on confirmation/cancellation (Resend)
 - Server-side validation of services, team member, schedule and overlapping bookings
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
@@ -32,7 +32,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - A dedicated Supabase project for this BOOKLY PRO installation
 - A static HTTPS host
 - Supabase project URL and publishable key
-- Supabase Auth email delivery configured for production sign-up
+- Supabase Auth email delivery configured for production sign-up, plus a Resend account and verified sender domain for booking notifications
 - A modern browser
 
 ## Installation
@@ -40,13 +40,13 @@ The interactive demo uses sample records in the visitor's browser. The connected
 2. Open the SQL Editor and run `database/schema.sql`.
 3. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
 4. In Supabase Auth URL Configuration, set the Site URL and allowed redirect URLs to your hosted domain.
-5. Configure production SMTP/email delivery, allow the dashboard URL in Auth redirect URLs, and decide whether email confirmation is required before accepting real users. The dashboard includes a password-reset flow; confirmation and reset messages still depend on the buyer's SMTP/Auth email configuration.
+5. Configure production SMTP/email delivery for owner sign-up and password recovery. Booking notifications use Resend separately; create a Resend API key and verify a sender domain.
 6. Copy `config.example.js` to `config.js`.
 7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
 8. Deploy both Edge Functions with JWT verification disabled. The endpoints validate requests themselves and use the server-side service role key supplied by the Supabase Edge Function environment.
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
-11. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
+11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM` (a sender address on your verified domain), and optionally `BOOKLY_EMAIL_REPLY_TO`. Do not put these values in `config.js` or frontend code.\n12. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
 
 ## Edge Function deployment
 From a terminal with the Supabase CLI installed and linked to the dedicated project:
@@ -84,4 +84,4 @@ Before accepting real bookings, configure Auth email delivery, backups, privacy 
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
-The current candidate does not include payment processing, SMS, Google Calendar synchronization, recurring appointments, native mobile apps or transactional booking email notifications. Do not advertise these features unless they are implemented and tested in a later release.
+The current candidate does not include payment processing, SMS, Google Calendar synchronization, recurring appointments or native mobile apps. Do not advertise these features unless they are implemented and tested in a later release.
