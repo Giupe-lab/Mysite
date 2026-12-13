@@ -9,9 +9,14 @@ const esc = (s: string) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&am
 async function sendEmail(to: string, subject: string, html: string) {
   const apiKey = Deno.env.get("RESEND_API_KEY"), from = Deno.env.get("BOOKLY_EMAIL_FROM");
   if (!apiKey || !from || !to) return false;
-  const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html, ...(Deno.env.get("BOOKLY_EMAIL_REPLY_TO") ? { reply_to: Deno.env.get("BOOKLY_EMAIL_REPLY_TO") } : {}) }) });
-  if (!response.ok) { console.error("Email provider rejected message", response.status, await response.text()); return false; }
-  return true;
+  try {
+    const response = await fetch("https://api.resend.com/emails", { method: "POST", headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: JSON.stringify({ from, to: [to], subject, html, ...(Deno.env.get("BOOKLY_EMAIL_REPLY_TO") ? { reply_to: Deno.env.get("BOOKLY_EMAIL_REPLY_TO") } : {}) }) });
+    if (!response.ok) { console.error("Email provider rejected message", response.status, await response.text()); return false; }
+    return true;
+  } catch (error) {
+    console.error("Email provider request failed; booking remains saved", error);
+    return false;
+  }
 }
 async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
