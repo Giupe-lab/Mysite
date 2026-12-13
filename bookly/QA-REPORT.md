@@ -50,6 +50,10 @@ The Resend test sender `onboarding@resend.dev` is for testing only and must not 
 - Configure the buyer's own Resend sender domain and Supabase Auth email delivery.
 - Perform a final smoke test on the buyer's own installation before accepting real customer bookings.
 
+## Remaining project-level security warning
+
+- Supabase Auth leaked-password protection is disabled in the shared QA project. It was not changed because Auth settings are project-wide and the project is shared with ORVEX. Enable leaked-password protection in the buyer's dedicated Supabase project before production use. The existing `btree_gist` extension in the shared QA project is also in `public`; the RC9 install script creates it in `extensions` for a clean project, and the shared extension was not moved.
+
 ## Product scope exclusions
 
 SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented and are not advertised as included.
