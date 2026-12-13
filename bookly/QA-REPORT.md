@@ -1,7 +1,8 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-13
-Candidate: 0.4.0-rc9
+Candidate: 0.4.0-rc10
+Hotfix: booking Edge Function version 6 now treats Resend transport failures as non-fatal after a booking is committed, preventing false booking failures and duplicate customer retries.
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
 
@@ -12,7 +13,8 @@ Scope: temporary QA business only; other application schemas and data were not m
 - [x] Unknown business slug is rejected.
 - [x] Customer can submit a public booking as a guest without creating an account.
 - [x] Booking is persisted with the expected appointment data.
-- [x] Customer receives the booking-request email.
+- [x] Customer receives the booking-request email in the configured test environment.
+- [x] Email-provider network failures are caught and reported as notification failures without turning a successfully saved booking into an HTTP 500.
 - [x] Business receives the new-booking notification email.
 - [x] Owner can confirm and cancel an appointment from the dashboard.
 - [x] Customer receives the appointment status email after the owner changes the status.
@@ -52,7 +54,7 @@ The Resend test sender `onboarding@resend.dev` is for testing only and must not 
 
 ## Remaining project-level security warning
 
-- Supabase Auth leaked-password protection is disabled in the shared QA project. It was not changed because Auth settings are project-wide and the project is shared with ORVEX. Enable leaked-password protection in the buyer's dedicated Supabase project before production use. The existing `btree_gist` extension in the shared QA project is also in `public`; the RC9 install script creates it in `extensions` for a clean project, and the shared extension was not moved.
+- Supabase Auth leaked-password protection is disabled in the shared QA project. It was not changed because Auth settings are project-wide and the project is shared with ORVEX. Enable leaked-password protection in the buyer's dedicated Supabase project before production use. The existing `btree_gist` extension in the shared QA project is also in `public`; the RC10 install script creates it in `extensions` for a clean project, and the shared extension was not moved.
 
 ## Product scope exclusions
 
