@@ -73,7 +73,7 @@ The functions require the built-in server-side `SUPABASE_URL` and `SUPABASE_SERV
 - Never disable RLS or expose the service-role key.
 
 ## Production checklist
-Before accepting real bookings, configure Auth email delivery, backups, privacy information, retention and deletion procedures, monitoring and any anti-bot controls appropriate to the deployment. The seller/buyer must review applicable privacy and consumer law requirements. The package is software source code, not legal advice or a hosted SaaS subscription.
+Before accepting real bookings, configure Auth email delivery, enable leaked-password protection and appropriate password rules, configure backups, privacy information, retention and deletion procedures, monitoring and any anti-bot controls appropriate to the deployment. The seller/buyer must review applicable privacy and consumer law requirements. The package is software source code, not legal advice or a hosted SaaS subscription.
 
 ## Demo mode
 `index.html` is an interactive front-end demonstration with synthetic sample records stored in local browser storage. It does not create real appointments, send email, take payments or reserve a service provider's time.
