@@ -13,7 +13,7 @@ Appointment booking web app with business dashboard, service management, weekly 
 ## Full description
 BOOKLY PRO is a responsive appointment and booking management web application designed for independent professionals and small businesses. It provides a private business workspace to manage services, prices, opening hours and incoming appointment requests, together with a public booking page customers can use to request a time slot.
 
-The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and a server-side Edge Function. Booking requests are validated on the server against the business schedule and existing pending or confirmed appointments to prevent overlapping reservations.
+The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and server-side Edge Functions. Booking requests are validated on the server against the business schedule and existing pending or confirmed appointments to prevent overlapping reservations.
 
 ### Main features
 - Owner account registration, email/password sign-in and password recovery with Supabase Auth
@@ -49,21 +49,20 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Interactive front-end demo with sample data
 
 ### Important notes
-This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (`RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
+This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (RESEND_API_KEY, BOOKLY_EMAIL_FROM, optional BOOKLY_EMAIL_REPLY_TO) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
 
 ## Codester upload metadata
-- Cover artwork and product icon: still to be added to the upload kit; do not assume they are included in the source ZIP.
+- Prepared cover asset: BOOKLY_PRO_marketplace_cover.jpg (1600×800 promotional artwork; not a product screenshot).
+- Prepared icon asset: BOOKLY_PRO_icon.png (400×400).
 - Category: Scripts & Code → Web Application Development → JavaScript (or HTML if the category selector requires it)
 - Tags: appointment, booking, scheduler, calendar, reservation, supabase, javascript, business, admin-dashboard, web-app
-- Preview image: prepare 1600×800 JPG/PNG (Codester guide lists 800×400; 2× export gives a crisp asset)
-- Icon: 400×400 JPG/PNG (guide lists 200×200; use 2× export)
-- Screenshot archive: 3–9 genuine cropped screenshots of the working demo/workspace; do not use fabricated product screens
+- Screenshot archive: 3–9 genuine screenshots of the working demo/workspace are still required; the cover artwork is not a screenshot.
 - Main file: ZIP containing the product folder and README
 - Demo URL: https://giupe-lab.github.io/Mysite/bookly/
 - Do not include purchase links to other marketplaces inside the Codester demo.
 
 ## Gumroad setup
-- Product type: Digital product / downloadable source-code ZIP. Gumroad also supports browser apps, but this package depends on the buyer's Supabase configuration, so the ZIP is the primary deliverable.
+- Product type: Digital product / downloadable source-code ZIP.
 - Product name: BOOKLY PRO — Appointment & Booking Management System
 - Suggested price: $29
 - Content: upload the final ZIP, README and version notes.
@@ -80,18 +79,19 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - New products must be submitted in Workspace for first review; the Author API is for maintaining existing live products, not creating a new listing.
 
 ## Release gate — do not publish until all are checked
-- [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
+- [ ] Dedicated buyer/test Supabase project provisioned and schema applied; never use the shared Trading Journal project for customer data
 - [x] Full schema installation script dry-run in a separate scratch schema inside a transaction; rolled back after verifying all objects
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
-- [x] Booking-request and appointment status email flows tested end-to-end with the verified Resend test recipient; buyer must configure a verified production sender domain
-- [ ] Authentication sign-up/sign-in tested
-- [ ] Business profile and opening hours tested
+- [x] Booking-request and appointment status email flows tested end-to-end with verified Resend test recipient; buyer must configure a verified production sender domain
+- [ ] Authentication sign-up/sign-in tested on a clean installation
+- [ ] Password recovery tested on a clean installation
+- [ ] Business profile and opening hours tested on a clean installation
 - [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
-- [x] Listing accurately documents email notifications and the required Resend configuration
+- [x] Listing accurately documents email notifications and required Resend configuration
 - [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
-- [ ] Three to nine real screenshots captured
-- [ ] Product cover (1600×800 JPG) and icon (400×400 PNG) prepared as separate marketplace upload assets.
+- [ ] Three to nine genuine product screenshots captured
+- [x] Product cover (1600×800 JPG) and icon (400×400 PNG) prepared as separate marketplace upload assets
 - [ ] All third-party assets and fonts checked for redistribution rights
 - [ ] Marketplace account/profile and payout settings confirmed
