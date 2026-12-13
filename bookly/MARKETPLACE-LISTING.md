@@ -52,8 +52,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (`RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Payment processing, SMS, Google Calendar synchronization, recurring appointments and native mobile apps are not included. The included demo uses sample data in browser storage and must not be used for real customer bookings.
 
 ## Codester upload metadata
-- Prepared cover asset: `BOOKLY_PRO_marketplace_cover.jpg` (1600×800).
-- Prepared icon asset: `BOOKLY_PRO_icon.png` (400×400).
+- Cover artwork and product icon: still to be added to the upload kit; do not assume they are included in the source ZIP.
 - Category: Scripts & Code → Web Application Development → JavaScript (or HTML if the category selector requires it)
 - Tags: appointment, booking, scheduler, calendar, reservation, supabase, javascript, business, admin-dashboard, web-app
 - Preview image: prepare 1600×800 JPG/PNG (Codester guide lists 800×400; 2× export gives a crisp asset)
@@ -93,6 +92,6 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [x] Listing accurately documents email notifications and the required Resend configuration
 - [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
 - [ ] Three to nine real screenshots captured
-- [x] Product cover (1600×800 JPG) and icon (400×400 PNG) prepared as separate marketplace upload assets.
+- [ ] Product cover (1600×800 JPG) and icon (400×400 PNG) prepared as separate marketplace upload assets.
 - [ ] All third-party assets and fonts checked for redistribution rights
 - [ ] Marketplace account/profile and payout settings confirmed
