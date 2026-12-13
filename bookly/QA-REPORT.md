@@ -1,7 +1,7 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-12
-Candidate: 0.4.0-rc8
+Candidate: 0.4.0-rc9
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
 
@@ -27,6 +27,7 @@ Scope: temporary QA business only; other application schemas and data were not m
 - [x] Final source ZIP extracted in a clean folder and includes the SQL schema, three production Edge Functions, frontend, configuration example and documentation.
 - [x] Live `config.js` and project-specific credentials are excluded from the distributable ZIP.
 - [x] Inline JavaScript syntax checks passed for the frontend HTML files.
+- [x] Full database install script executed against a temporary isolated `bookly_pro_install_test` schema inside a transaction, then rolled back: 8 tables, 8 RLS policies, 27 indexes, overlap exclusion constraint and RLS enablement verified. This is a transactional schema-install simulation, not a separate Supabase project signup/SMTP test.
 
 ## Email production requirements
 
