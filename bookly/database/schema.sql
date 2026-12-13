@@ -1,7 +1,8 @@
--- BOOKLY PRO 0.4.0-rc6 — dedicated Supabase schema
+-- BOOKLY PRO 0.4.0-rc9 — dedicated Supabase schema
 -- Run only in a NEW, dedicated Supabase project. Never run in a project shared with other apps.
 create extension if not exists pgcrypto;
-create extension if not exists btree_gist;
+create schema if not exists extensions;
+create extension if not exists btree_gist with schema extensions;
 create schema if not exists bookly_pro;
 
 create table if not exists bookly_pro.businesses (
