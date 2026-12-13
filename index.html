@@ -244,5 +244,91 @@ document.querySelectorAll('.project-open').forEach(button=>button.addEventListen
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
+
+<!-- NEXORA GA4 — consent-gated commercial tracking -->
+<style>
+#nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090a866;border-radius:14px;background:#101827;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
+#nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
+#nx-consent p{margin:0 0 13px;color:#c5cfdd}
+#nx-consent .nx-actions{display:flex;gap:9px;flex-wrap:wrap}
+#nx-consent button,#nx-cookie-settings{border:1px solid #8a9ab5;border-radius:8px;padding:9px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#nx-consent .nx-yes{background:#dce8ff;color:#101827;border-color:#dce8ff}
+#nx-consent .nx-no{background:transparent;color:#fff}
+#nx-cookie-settings{position:fixed;z-index:9998;left:12px;bottom:12px;background:#101827;color:#fff;opacity:.82;font-size:11px;padding:6px 9px}
+@media(max-width:520px){#nx-consent{left:10px;right:10px;bottom:10px;padding:15px}#nx-consent .nx-actions button{flex:1}}
+</style>
+<div id="nx-consent" role="dialog" aria-live="polite" aria-label="Preferenze privacy">
+  <strong>Preferenze privacy</strong>
+  <p>Utilizziamo Google Analytics per misurare visite e interazioni commerciali solo dopo il tuo consenso. Puoi rifiutare i cookie analitici e continuare a navigare.</p>
+  <div class="nx-actions"><button class="nx-yes" id="nx-accept" type="button">Accetta analytics</button><button class="nx-no" id="nx-reject" type="button">Rifiuta</button></div>
+</div>
+<button id="nx-cookie-settings" type="button">Impostazioni cookie</button>
+<script>
+(function(){
+  'use strict';
+  var GA_ID='G-9B1MWQ3J8K';
+  var KEY='nx_analytics_consent_v1';
+  var banner=document.getElementById('nx-consent');
+  var settings=document.getElementById('nx-cookie-settings');
+  var loaded=false;
+  function loadAnalytics(){
+    if(loaded)return;
+    loaded=true;
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    window.gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    var script=document.createElement('script');
+    script.async=true;
+    script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+    script.onerror=function(){loaded=false;};
+    document.head.appendChild(script);
+    window.gtag('event','page_view',{page_title:document.title,page_location:location.href,page_path:location.pathname,product:'nexora',page_type:'studio'});
+  }
+  function show(){banner.style.display='block';}
+  function hide(){banner.style.display='none';}
+  function choose(value){
+    try{localStorage.setItem(KEY,value);}catch(e){}
+    hide();
+    if(value==='granted')loadAnalytics();
+    else if(window.gtag)window.gtag('consent','update',{analytics_storage:'denied'});
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved==='granted')loadAnalytics();
+  else if(saved!=='denied')show();
+  document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
+  document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
+  settings.addEventListener('click',show);
+  document.addEventListener('click',function(event){
+    var link=event.target.closest&&event.target.closest('a[href]');
+    if(!link||!window.gtag)return;
+    var href=link.href||'';
+    var product='nexora';
+    var item=href.match(/codester\.com\/items\/(78839|79054)/i);
+    if(item){
+      product=item[1]==='78839'?'orvex':'klyro';
+      window.gtag('event','codester_click',{product:product,item_id:item[1],destination:href,transport_type:'beacon'});
+      return;
+    }
+    if(/\/erp\/demo\.html(?:[?#]|$)/i.test(href))product='orvex';
+    else if(/\/crm\/demo\.html(?:[?#]|$)/i.test(href))product='klyro';
+    if(/\/((erp)|(crm))\/demo\.html(?:[?#]|$)/i.test(href)){
+      window.gtag('event','demo_click',{product:product,destination:href,transport_type:'beacon'});
+      return;
+    }
+    if(/^mailto:/i.test(href)){
+      window.gtag('event','contact_click',{method:'email',link_url:href});
+    }
+  },true);
+  var form=document.querySelector('.contact-form');
+  if(form)form.addEventListener('submit',function(){
+    if(window.gtag)window.gtag('event','contact_form_submit',{form_name:'NEXORA contact form'});
+  });
+})();
+</script>
+<!-- End NEXORA GA4 tracking -->
+
 </body>
 </html>
