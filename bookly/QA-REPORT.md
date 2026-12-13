@@ -59,3 +59,19 @@ The Resend test sender `onboarding@resend.dev` is for testing only and must not 
 ## Product scope exclusions
 
 SMS, payment processing, Google Calendar synchronization, recurring appointments and native mobile apps are not implemented and are not advertised as included.
+
+
+## Follow-up verification — 2026-12-14
+
+- [x] Fixed the weekly opening-hours update in `admin.html`: validate all enabled-day time ranges, insert replacement rows before deleting existing rows, and attempt cleanup of the newly inserted rows if deletion of old rows fails. This prevents the previous delete-first data-loss path.
+- [x] Revalidated the revised handler order in the distributable source archive: insert occurs before delete.
+- [x] Re-ran Node.js syntax checks on every inline script in `admin.html`, `booking.html` and `index.html`; all passed.
+- [x] Re-ran source ZIP integrity validation; passed.
+- [x] Ran a transactional live-database smoke test on the connected QA project for working-hours insert/replacement and the appointment overlap exclusion constraint. The transaction was rolled back; no QA rows were retained.
+- [x] Confirmed all eight `bookly_pro` application tables remain empty after the rollback.
+- [x] Retrieved the deployed source for all three Edge Functions again and compared it byte-for-byte with GitHub `main`; all three still match. No function deployment was needed.
+- [x] Confirmed the authenticated role has schema USAGE and the anon role does not; no anonymous table grants were added.
+- [ ] Live HTTP smoke tests remain blocked in this environment: outbound DNS resolution failed, and the connected Supabase integration does not expose a direct function-invocation action. Therefore catalog/booking/status-email HTTP responses are not claimed as tested in this pass.
+- [ ] The actual PostgREST Exposed schemas setting and Resend secrets/delivery remain inaccessible through the available project connection. These must be checked on the buyer's dedicated Supabase installation; do not treat them as verified on the shared QA project.
+
+**Updated release decision:** the source-level regression and transactional database checks pass. BOOKLY PRO remains a release candidate, not a fully production-certified marketplace release, until the live API/auth/email smoke tests and authentic working-product screenshots are completed on a dedicated installation.
