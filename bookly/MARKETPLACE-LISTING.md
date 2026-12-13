@@ -80,6 +80,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 
 ## Release gate — do not publish until all are checked
 - [ ] Dedicated Supabase project provisioned and schema applied (never use the shared Trading Journal project for customer data)
+- [x] Full schema installation script dry-run in a separate scratch schema inside a transaction; rolled back after verifying all objects
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
 - [x] Booking-request and appointment status email flows tested end-to-end with the verified Resend test recipient; buyer must configure a verified production sender domain
 - [ ] Authentication sign-up/sign-in tested
