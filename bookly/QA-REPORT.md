@@ -1,6 +1,6 @@
 # BOOKLY PRO — QA Report
 
-Date: 2026-12-12
+Date: 2026-12-13
 Candidate: 0.4.0-rc9
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
