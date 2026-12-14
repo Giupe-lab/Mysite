@@ -92,3 +92,22 @@ SMS, payment processing, Google Calendar synchronization, recurring appointments
 - [x] Verified the resulting database state: 1 active service, 1 active team member, 5 active opening-hour rows and 0 appointments.
 - [x] Added the public demo URL to README and marketplace listing metadata.
 - [ ] The public browser flow and a real guest booking still need an HTTP/browser smoke test. These sample records are for demonstration only; this shared project must not store buyer/customer production data.
+
+
+## Live demo verification — 2026-12-14 (public catalogue)
+
+- [x] Supabase project status confirmed ACTIVE_HEALTHY (PostgreSQL 17).
+- [x] Public demo catalogue Edge Function is ACTIVE (version 3, JWT verification disabled as intended for public GET catalogue).
+- [x] Live Edge Function logs show CORS preflight `OPTIONS` HTTP 200 and public catalogue `GET` HTTP 200 for `business=bookly-pro-demo`.
+- [x] All five catalogue backend reads (business, active services, active staff, active working hours, appointments and blocked times) returned HTTP 200 in the same request window.
+- [x] Verified demo records: one business, one active service, one active team member, five active working-hours rows and zero appointments.
+- [x] Verified all eight application tables have RLS enabled and eight owner/service-role policies exist. Owner policies use `auth.uid()`; `anon` has no schema USAGE and no direct table grants.
+- [x] Verified one appointment overlap exclusion constraint is present.
+- [ ] This log evidence confirms the public catalogue API response, not a complete visual browser test or a guest booking POST. No test appointment was created.
+- [ ] Clean-install signup/sign-in/password-recovery, real booking POST, and production email delivery remain unverified in a dedicated buyer project. Resend secrets and SMTP settings are not readable through the connected project tools.
+
+### Current shared-project advisory
+
+Supabase reports leaked-password protection disabled in the shared development project. It was intentionally not changed because Auth settings are project-wide and the project is shared with unrelated applications. Enable it in the buyer's dedicated Supabase project before production use.
+
+**Release decision:** public catalogue endpoint and current schema/RLS checks pass. The product remains a release candidate until the remaining dedicated-installation, auth, booking POST, email and genuine screenshot checks are completed.
