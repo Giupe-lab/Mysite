@@ -75,3 +75,12 @@ SMS, payment processing, Google Calendar synchronization, recurring appointments
 - [ ] The actual PostgREST Exposed schemas setting and Resend secrets/delivery remain inaccessible through the available project connection. These must be checked on the buyer's dedicated Supabase installation; do not treat them as verified on the shared QA project.
 
 **Updated release decision:** the source-level regression and transactional database checks pass. BOOKLY PRO remains a release candidate, not a fully production-certified marketplace release, until the live API/auth/email smoke tests and authentic working-product screenshots are completed on a dedicated installation.
+
+## Follow-up verification — 2026-12-14 (workspace initialization)
+
+- [x] Reviewed Supabase request logs for the connected owner workspace: the authenticated reads for businesses, services, staff, appointments, customers, working hours and blocked times returned HTTP 200.
+- [x] Identified a concurrent initialization race: two simultaneous workspace initializations could both observe no business row; one insert succeeded and the other received a duplicate-slug HTTP 409.
+- [x] Patched `admin.html` to recover from PostgreSQL unique-violation code `23505` by re-fetching the already-created business for the authenticated owner. Other insert errors still surface normally.
+- [x] Verified the patched source is committed on GitHub main (commit `6cbe72cfa93064da45a06006095ae07ec05d8e66`).
+- [ ] Browser reload after this commit and live public catalogue/booking HTTP tests are still required. No services, staff, opening hours or test appointments have been inserted into the shared Trading Journal project.
+- [ ] Resend secrets and actual production email delivery remain unverified; do not claim email readiness.
