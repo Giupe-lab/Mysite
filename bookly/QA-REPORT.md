@@ -111,3 +111,24 @@ SMS, payment processing, Google Calendar synchronization, recurring appointments
 Supabase reports leaked-password protection disabled in the shared development project. It was intentionally not changed because Auth settings are project-wide and the project is shared with unrelated applications. Enable it in the buyer's dedicated Supabase project before production use.
 
 **Release decision:** public catalogue endpoint and current schema/RLS checks pass. The product remains a release candidate until the remaining dedicated-installation, auth, booking POST, email and genuine screenshot checks are completed.
+
+
+## Final pre-release verification — 2026-12-14 (17:04 Europe/Rome)
+
+- [x] User visually confirmed the public demo page renders the configured business, service, team member and available schedule.
+- [x] Repeated public catalogue request observed in Supabase logs: CORS OPTIONS HTTP 200; catalogue GET HTTP 200; all six underlying PostgREST reads (business, services, staff, working hours, appointments and blocked times) HTTP 200.
+- [x] Rechecked database inventory: 8/8 application tables have RLS enabled; 8 owner/service-role policies; one appointment overlap exclusion constraint.
+- [x] Rechecked demo fixture: one business, one active service, one active team member, five active working-hours rows.
+- [x] Executed a rollback-only database test using a synthetic customer and two overlapping appointments. The second insert was rejected by the exclusion constraint as expected; transaction rolled back.
+- [x] Verified after rollback that the demo has zero test customers and zero appointments; no synthetic booking data retained.
+- [x] Confirmed deployed Edge Functions remain ACTIVE: public catalogue v3 (verify_jwt=false), public booking v3 (verify_jwt=false), appointment status email v1 (verify_jwt=true).
+- [ ] A real HTTP guest booking POST has not been executed in this final pass because the connected Supabase toolset exposes log/database operations but no direct Edge Function invocation action. Do not mark the current shared demo as having passed a fresh end-to-end booking POST.
+- [ ] Clean-install signup/sign-in/password-recovery and production SMTP/Resend delivery remain buyer-installation release gates; project secrets cannot be read through the available connection.
+
+### Project-level advisories
+
+- Supabase security advisor reports leaked-password protection disabled on the shared project. This setting is project-wide and was deliberately not changed because this project also hosts unrelated applications. Enable it on each buyer's dedicated Supabase project.
+- Supabase security advisor also reports two RLS-enabled tables without policies in the unrelated public schema; these are outside BOOKLY PRO and were not modified.
+- Performance advisor reports several currently unused indexes in the BOOKLY schema. This is informational for a low-volume new installation; no indexes were removed.
+
+**Final decision:** public catalogue and browser rendering are confirmed; schema/RLS and overlap protection checks pass. BOOKLY PRO is still a release candidate. Do not describe this shared development configuration as production-ready. Marketplace submission should wait until the distributable archive is regenerated from the latest source and genuine product screenshots plus the clean-install/auth/email gates are completed or explicitly disclosed as buyer setup requirements.
