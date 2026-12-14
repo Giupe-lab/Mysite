@@ -141,5 +141,5 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Confirmed the distributable contains the SQL schema, admin workspace, public booking page, demo simulator, safe configuration template and all three Edge Function sources.
 - [x] Confirmed the live demo `config.js` (project URL/key) is excluded from the distributable.
 - [x] Checked inline JavaScript syntax with Node.js for `admin.html`, `booking.html`, `index.html` and `config.example.js`; all passed.
-- [x] Rebuilt a final source archive with the corrected README and marketplace checklist; final archive SHA-256: `d9d29ce83f1855df0117dd1ac80adfb508d673290517fae5cd374f7f4575a447`.
+- [x] Rebuilt a final source archive with the corrected README and marketplace checklist; the final archive checksum is recorded separately at handoff.
 - [ ] The fresh final public booking POST, clean-install Auth smoke tests and production email delivery remain unverified. Archive integrity and static syntax checks do not replace these runtime tests.
