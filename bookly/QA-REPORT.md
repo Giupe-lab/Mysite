@@ -132,3 +132,14 @@ Supabase reports leaked-password protection disabled in the shared development p
 - Performance advisor reports several currently unused indexes in the BOOKLY schema. This is informational for a low-volume new installation; no indexes were removed.
 
 **Final decision:** public catalogue and browser rendering are confirmed; schema/RLS and overlap protection checks pass. BOOKLY PRO is still a release candidate. Do not describe this shared development configuration as production-ready. Marketplace submission should wait until the distributable archive is regenerated from the latest source and genuine product screenshots plus the clean-install/auth/email gates are completed or explicitly disclosed as buyer setup requirements.
+
+
+## Distributable archive verification — 2026-12-14
+
+- [x] Retrieved the GitHub Actions source artifact built from commit `b95fff0cc849300d6a66d2ad0d2df2d0cec9f229`.
+- [x] Extracted and tested the nested source ZIP; all archive entries passed CRC/integrity checks.
+- [x] Confirmed the distributable contains the SQL schema, admin workspace, public booking page, demo simulator, safe configuration template and all three Edge Function sources.
+- [x] Confirmed the live demo `config.js` (project URL/key) is excluded from the distributable.
+- [x] Checked inline JavaScript syntax with Node.js for `admin.html`, `booking.html`, `index.html` and `config.example.js`; all passed.
+- [x] Rebuilt a final source archive with the corrected README and marketplace checklist; final archive SHA-256: `d9d29ce83f1855df0117dd1ac80adfb508d673290517fae5cd374f7f4575a447`.
+- [ ] The fresh final public booking POST, clean-install Auth smoke tests and production email delivery remain unverified. Archive integrity and static syntax checks do not replace these runtime tests.
