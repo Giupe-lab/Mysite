@@ -99,7 +99,7 @@ SMS, payment processing, Google Calendar synchronization, recurring appointments
 - [x] Supabase project status confirmed ACTIVE_HEALTHY (PostgreSQL 17).
 - [x] Public demo catalogue Edge Function is ACTIVE (version 3, JWT verification disabled as intended for public GET catalogue).
 - [x] Live Edge Function logs show CORS preflight `OPTIONS` HTTP 200 and public catalogue `GET` HTTP 200 for `business=bookly-pro-demo`.
-- [x] All five catalogue backend reads (business, active services, active staff, active working hours, appointments and blocked times) returned HTTP 200 in the same request window.
+- [x] All six catalogue backend reads (business, active services, active staff, active working hours, appointments and blocked times) returned HTTP 200 in the same request window.
 - [x] Verified demo records: one business, one active service, one active team member, five active working-hours rows and zero appointments.
 - [x] Verified all eight application tables have RLS enabled and eight owner/service-role policies exist. Owner policies use `auth.uid()`; `anon` has no schema USAGE and no direct table grants.
 - [x] Verified one appointment overlap exclusion constraint is present.
