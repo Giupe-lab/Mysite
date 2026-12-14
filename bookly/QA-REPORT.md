@@ -84,3 +84,11 @@ SMS, payment processing, Google Calendar synchronization, recurring appointments
 - [x] Verified the patched source is committed on GitHub main (commit `6cbe72cfa93064da45a06006095ae07ec05d8e66`).
 - [ ] Browser reload after this commit and live public catalogue/booking HTTP tests are still required. No services, staff, opening hours or test appointments have been inserted into the shared Trading Journal project.
 - [ ] Resend secrets and actual production email delivery remain unverified; do not claim email readiness.
+
+## Public demo setup — 2026-12-14
+
+- [x] Configured a synthetic public demo business in the isolated `bookly_pro` schema of the seller's shared development project: `BOOKLY PRO Demo Studio`, slug `bookly-pro-demo`, timezone `Europe/Rome`, currency `EUR`.
+- [x] Added one clearly labelled sample service (`Demo consultation`, 30 minutes, EUR 25), one sample team member (`Demo team`) and Monday–Friday sample opening hours (09:00–17:00).
+- [x] Verified the resulting database state: 1 active service, 1 active team member, 5 active opening-hour rows and 0 appointments.
+- [x] Added the public demo URL to README and marketplace listing metadata.
+- [ ] The public browser flow and a real guest booking still need an HTTP/browser smoke test. These sample records are for demonstration only; this shared project must not store buyer/customer production data.
