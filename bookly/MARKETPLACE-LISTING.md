@@ -83,11 +83,13 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [ ] Dedicated buyer/test Supabase project provisioned and schema applied; never use the shared Trading Journal project for customer data
 - [x] Full schema installation script dry-run in a separate scratch schema inside a transaction; rolled back after verifying all objects
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
-- [x] Booking-request and appointment status email flows tested end-to-end with verified Resend test recipient; buyer must configure a verified production sender domain
+- [x] Earlier isolated QA tested booking-request and appointment status email flows with a verified Resend test recipient; buyer must configure a verified production sender domain
+- [ ] Fresh booking POST and notification delivery re-tested against the final release candidate (not yet verified in the current shared demo)
 - [ ] Authentication sign-up/sign-in tested on a clean installation
 - [ ] Password recovery tested on a clean installation
 - [ ] Business profile and opening hours tested on a clean installation
-- [x] Public booking request tested end-to-end (temporary QA business; see QA-REPORT.md)
+- [x] Public booking request tested end-to-end in an earlier isolated QA environment (see QA-REPORT.md)
+- [ ] Fresh public booking POST verified against the current shared demo/release candidate
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
 - [x] Listing accurately documents email notifications and required Resend configuration
