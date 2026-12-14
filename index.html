@@ -317,7 +317,8 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
     if(/\/Mysite\/klyro\/?(?:[?#]|$)/i.test(href)){product='klyro';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
     if(/\/erp\/demo\.html(?:[?#]|$)/i.test(href))product='orvex';
     else if(/\/crm\/demo\.html(?:[?#]|$)/i.test(href))product='klyro';
-    if(/\/(erp|crm)\/demo\.html(?:[?#]|$)/i.test(href)){
+    else if(/^https?:\/\/docutide-pro\.ethiodeploy\.app(?:[/?#]|$)/i.test(href))product='docutide';
+    if(/\/(erp|crm)\/demo\.html(?:[?#]|$)/i.test(href)||/^https?:\/\/docutide-pro\.ethiodeploy\.app(?:[/?#]|$)/i.test(href)){
       window.gtag('event','demo_click',{product:product,destination:href,transport_type:'beacon'});
       return;
     }
