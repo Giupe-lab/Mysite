@@ -5,6 +5,7 @@ Suggested launch price: USD 29 (indicative only; confirm platform currency, taxe
 Product type: Original web application source code
 Demo: https://giupe-lab.github.io/Mysite/bookly/
 Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
+Public booking demo (sample data): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=bookly-pro-demo
 Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
 
 ## Short description (Codester — max 130 characters)
