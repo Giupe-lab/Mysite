@@ -10,7 +10,7 @@ Use Create account for the first owner account on a fresh installation. Use Forg
 
 ## 2. Dashboard
 
-The overview shows upcoming appointments, pending booking requests, the number of active services and a short list of the next appointments.
+The overview shows upcoming appointments, any pending items, the number of active services and a short list of the next appointments.
 
 Use the navigation to open the booking register, services, team members and business profile.
 
@@ -18,7 +18,7 @@ Use the navigation to open the booking register, services, team members and busi
 
 Set the business name, public booking slug, notification email, phone and timezone.
 
-The notification email receives new booking-request alerts. Keep it current and make sure the mailbox is monitored.
+The notification email receives alerts for newly confirmed appointments. Keep it current and make sure the mailbox is monitored.
 
 The public booking slug is part of the customer-facing URL. Use lowercase letters, numbers and hyphens. Avoid changing it after sharing the booking link, because old links will no longer point to the same slug.
 
@@ -75,7 +75,7 @@ Share the public URL only after checking services, staff and opening hours.
 
 ## 10. Email notifications
 
-BOOKLY sends a booking-request notification to the customer, a new-booking alert to the business notification email, and a customer email when the owner confirms or cancels an appointment.
+BOOKLY sends an appointment-confirmation email to the customer and a new confirmed-booking alert to the business notification email. The owner can later cancel the appointment; the customer then receives a cancellation email.
 
 Email delivery requires the owner/operator to configure Resend and a verified sender domain in the Supabase project. Owner account verification and password recovery use Supabase Auth email settings instead.
 
