@@ -31,10 +31,10 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Service catalogue with prices, durations and active/inactive status
 - Team member management
 - Weekly opening hours and unavailable time blocks
-- Owner booking register with confirm/cancel actions
+- Owner booking register with appointment management and cancellation
 - Public customer booking form with live availability and no customer account requirement
-- Transactional emails to customer and business on booking request, plus customer email on confirmation/cancellation (Resend)
-- Server-side validation of services, team member, schedule and overlapping bookings
+- Transactional customer confirmation email and business alert after automatic booking confirmation, plus customer cancellation email (Resend)
+- Server-side validation of services, team member, schedule and overlapping bookings; available slots are confirmed automatically
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
 - Responsive desktop and mobile layouts
@@ -76,7 +76,7 @@ The functions require the built-in server-side `SUPABASE_URL` and `SUPABASE_SERV
 - Owner data is protected by RLS policies scoped to the authenticated owner.
 - Public visitors do not receive direct access to customer or appointment tables.
 - The public catalogue endpoint returns only business display details, active services/team members, opening hours and occupied time ranges.
-- The booking endpoint validates the request server-side and the database exclusion constraint prevents overlapping appointments for the same team member.
+- The booking endpoint validates the request server-side, automatically saves available slots as confirmed, and the database exclusion constraint prevents overlapping appointments for the same team member.
 - Public booking attempts are rate-limited using a hashed network identifier and old attempt records are pruned.
 - Never disable RLS or expose the service-role key.
 
