@@ -161,3 +161,19 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] The shared Trading Journal project is a development/demo environment. Do not use it for real customer appointments; production/customer deployments require a dedicated Supabase project and their own Auth email and Resend configuration.
 
 **Current decision:** the existing Trading Journal backend and BOOKLY demo configuration are present and healthy; no new Supabase project or destructive database change is needed. The remaining release blockers are fresh live booking POST, production Auth/email configuration, and real screenshots/clean-install validation.
+
+## Live backend/database smoke tests — 2026-12-15
+
+- [x] Supabase project status checked: `ACTIVE_HEALTHY`, region `eu-west-1`.
+- [x] Verified the public client config uses the project URL and a publishable key (no service-role key in the browser config).
+- [x] Verified all three BOOKLY Edge Functions are deployed and ACTIVE: public catalogue v3, public booking v3, appointment-status email v1.
+- [x] Verified deployed public-booking function source matches the repository source (SHA-256 `eb820849d28bb681b3fb82228fb52683258d59910bfff222f83892ce78c23c21`).
+- [x] Verified the booking page wires the catalogue GET and booking POST calls to the correct function slugs and sends service, staff, start time, customer name/email/phone/note.
+- [x] Verified owner RLS in rollback-only sessions: the configured owner sees exactly one demo business; a different authenticated UUID sees zero.
+- [x] Verified database booking lifecycle in a rollback-only transaction: test customer insert, pending appointment insert and transition to confirmed all succeeded. Transaction rolled back; no test records retained.
+- [x] Verified overlap exclusion constraint rejects a second appointment for the same staff member that overlaps the first. Transaction rolled back.
+- [x] Confirmed final persistent data counts remain clean: one demo business, one service, one staff member, five working-hours rows, zero customers, zero appointments, zero blocked times, zero public booking attempts.
+- [ ] Direct live HTTP invocation of the public catalogue and booking POST from a browser/client was not executable through the connected tools in this session. Historical logs show successful catalogue GET/CORS requests, but this is not a substitute for a fresh public booking submission.
+- [ ] Live sign-up/login/password-recovery and Resend email delivery remain unverified in this pass because no test mailbox/account or secret inspection is available.
+
+**Collaudo verdict:** database integrity, owner isolation, booking persistence/status transition and overlap protection PASS. Public frontend-to-Edge-Function guest booking and live email delivery remain NOT VERIFIED. Do not mark the product as fully release-ready until those two end-to-end checks are completed.
