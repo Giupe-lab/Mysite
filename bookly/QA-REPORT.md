@@ -189,3 +189,12 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Clean-install owner sign-up, sign-in and password-recovery tests remain outstanding.
 
 **Updated assessment:** the live guest booking and customer test-email path have now passed in the connected demo. This does not replace a clean buyer-project installation test or production sender-domain verification.
+
+
+## Automatic confirmation of available public bookings — 2026-12-15
+- [x] Public booking Edge Function now writes new public appointments with status `confirmed`, not `pending`.
+- [x] Existing database exclusion constraint `appointments_staff_no_overlap` verified on the connected Trading Journal project; it rejects overlapping time ranges for the same team member for every non-cancelled appointment.
+- [x] The server still checks opening hours, blocked periods and current appointments before insert; the database constraint remains the final concurrency guard if two requests race.
+- [x] Customer-facing success message now says the appointment is confirmed, not awaiting business approval.
+- [x] Customer confirmation email and business notification copy updated to reflect an already-confirmed appointment.
+- [ ] Fresh live booking POST, race-condition test and both production email inboxes still need end-to-end verification after deployment.
