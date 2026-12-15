@@ -12,9 +12,9 @@ Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.
 Appointment booking web app with business dashboard, service management, weekly hours and secure Supabase backend.
 
 ## Full description
-BOOKLY PRO is a responsive appointment and booking management web application designed for independent professionals and small businesses. It provides a private business workspace to manage services, prices, opening hours and incoming appointment requests, together with a public booking page customers can use to request a time slot.
+BOOKLY PRO is a responsive appointment and booking management web application designed for independent professionals and small businesses. It provides a private business workspace to manage services, prices, opening hours and appointments, together with a public booking page customers can use to reserve an available time slot.
 
-The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and server-side Edge Functions. Booking requests are validated on the server against the business schedule and existing pending or confirmed appointments to prevent overlapping reservations.
+The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and server-side Edge Functions. Bookings are validated on the server against the business schedule, blocked periods and existing appointments. Available slots are confirmed automatically; a PostgreSQL exclusion constraint prevents overlapping reservations for the same team member, including simultaneous booking attempts.
 
 ### Main features
 - Owner account registration, email/password sign-in and password recovery with Supabase Auth
@@ -22,11 +22,11 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Service catalogue with price, duration and active/inactive status
 - Weekly business hours configuration
 - Owner booking dashboard and appointment register
-- Confirm and cancel booking requests
+- Automatic confirmation of available bookings; owner can manage or cancel appointments
 - Public customer booking request form; customers book as guests without creating an account
 - Automatic email to customer and business when a booking request is submitted
 - Automatic customer email when the owner confirms or cancels an appointment
-- Server-side validation of service, opening hours and slot conflicts
+- Server-side validation of service, opening hours, blocked periods and slot conflicts, plus database-level overlap protection
 - Tenant-aware PostgreSQL schema and Row Level Security policies
 - Public booking catalogue and server-side booking submission endpoints
 - Responsive desktop and mobile interface
