@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: customer, error: customerError } = await admin.from("customers").insert({ business_id: business.id, full_name: full_name.trim(), email: email.trim().toLowerCase(), phone: phone?.trim() || null }).select("id").single();
     if (customerError) throw customerError;
-    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customer.id, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "pending", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
+    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customer.id, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "confirmed", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
     if (appointmentError) {
       await admin.from("customers").delete().eq("id", customer.id).eq("business_id", business.id);
       if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
@@ -86,10 +86,10 @@ Deno.serve(async (req: Request) => {
     }
     const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "short" }).format(start);
     const safeBusiness = esc(business.name), safeCustomer = esc(full_name.trim()), safeService = esc(service.name), safeStaff = esc(staff.display_name), safeDate = esc(dateLabel);
-    const customerEmailSent = await sendEmail(email.trim().toLowerCase(), `Booking request received — ${business.name}`,
-      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>Request received</h2><p>Hello ${safeCustomer},</p><p>Your appointment request with <b>${safeBusiness}</b> has been received and is awaiting confirmation.</p><p><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}</p><p>The business will contact you to confirm the appointment. You do not need to create an account.</p></div>`);
-    const businessEmailSent = business.email ? await sendEmail(business.email, `New booking request — ${business.name}`,
-      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>New appointment request</h2><p>A customer has submitted a booking request.</p><p><b>Customer:</b> ${safeCustomer}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone || "Not provided")}<br><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}<br><b>Notes:</b> ${esc(customer_note || "None")}</p><p>Open your BOOKLY PRO dashboard to confirm or cancel this request.</p></div>`) : false;
+    const customerEmailSent = await sendEmail(email.trim().toLowerCase(), `Appointment confirmed — ${business.name}`,
+      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>Your appointment is confirmed</h2><p>Hello ${safeCustomer},</p><p>Your appointment with <b>${safeBusiness}</b> has been automatically confirmed because the selected time was available.</p><p><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}</p><p>We look forward to seeing you.</p></div>`);
+    const businessEmailSent = business.email ? await sendEmail(business.email, `New appointment confirmed — ${business.name}`,
+      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>New appointment confirmed</h2><p>A customer has booked an available time slot. The appointment is confirmed in BOOKLY PRO.</p><p><b>Customer:</b> ${safeCustomer}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone || "Not provided")}<br><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}<br><b>Notes:</b> ${esc(customer_note || "None")}</p><p>Open your BOOKLY PRO dashboard to view or manage this confirmed appointment.</p></div>`) : false;
     return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, notifications: { customer: customerEmailSent, business: businessEmailSent } });
   } catch (error) {
     console.error("public-booking error", error);
