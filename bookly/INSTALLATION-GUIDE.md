@@ -1,0 +1,168 @@
+# BOOKLY PRO — Installation & Deployment Guide
+
+Version: 0.4.0  
+Product type: self-hosted web application source code
+
+This guide is for the person who purchases and installs BOOKLY PRO. Each installation must use accounts and infrastructure controlled by that buyer.
+
+## 1. Requirements
+
+Prepare:
+- A dedicated Supabase project for this BOOKLY PRO installation (Postgres, Supabase Auth and Edge Functions).
+- Static web hosting with HTTPS and a domain/subdomain.
+- Access to Supabase project settings and SQL Editor.
+- A Supabase project URL and publishable key.
+- A Resend account and a sender domain controlled by the buyer.
+- A modern browser.
+
+Do not install BOOKLY PRO into a Supabase project containing unrelated applications or customer data. Do not use the seller's demo/development project for real bookings.
+
+## 2. Create and prepare Supabase
+
+1. Create a new Supabase project and save its project reference.
+2. Wait until the project is ready.
+3. Open SQL Editor.
+4. Open the supplied file database/schema.sql, copy its complete contents and run it once.
+5. Confirm the script completes without errors. It creates the bookly_pro schema, application tables, indexes, Row Level Security policies and appointment-overlap constraint.
+6. Open Project Settings → API and add bookly_pro to Exposed schemas.
+7. Do not grant public/anonymous direct access to application tables. The supplied SQL grants the required permissions to authenticated owners and the service role; public booking endpoints use server-side functions.
+8. In Authentication → URL Configuration, set the Site URL to the final HTTPS URL of the BOOKLY installation. Add the exact installation URL/path to allowed redirect URLs.
+
+### Owner account email
+
+Supabase Auth sends account verification and password-recovery messages. Configure production email delivery/SMTP in Supabase Auth settings before inviting real owners. This is separate from Resend, which sends appointment notifications.
+
+Use an email provider and sender address you control. Review Auth email templates and redirect URLs, then test sign-up, sign-in and password recovery.
+
+## 3. Configure the browser application
+
+1. Upload the contents of the supplied bookly application folder to the HTTPS host, preserving the folder structure.
+2. In the uploaded application folder, copy config.example.js and name the copy config.js.
+3. Edit config.js and replace the example values with the buyer's own Supabase project URL and publishable key:
+
+    window.BOOKLY_CONFIG = {
+      supabaseUrl: "https://YOUR_PROJECT_REF.supabase.co",
+      supabasePublishableKey: "sb_publishable_YOUR_KEY"
+    };
+
+4. Save the file and open admin.html over HTTPS.
+
+**Security:** only the publishable key belongs in config.js. Never put a Supabase secret key, service-role key, Resend API key, password or other server secret in HTML, JavaScript, GitHub Pages or any browser-accessible file.
+
+## 4. Deploy the three Supabase Edge Functions
+
+The source files are included under supabase/functions/ in the package.
+
+Using a terminal:
+
+1. Install the current Supabase CLI and sign in:
+
+    supabase login
+
+2. From the extracted BOOKLY PRO package directory, link the CLI to the buyer's project:
+
+    supabase link --project-ref YOUR_PROJECT_REF
+
+3. Deploy the public catalogue and public booking endpoints with JWT verification disabled. Customers do not have a BOOKLY account:
+
+    supabase functions deploy bookly-public-catalog --no-verify-jwt
+    supabase functions deploy bookly-public-booking --no-verify-jwt
+
+4. Deploy the appointment status email endpoint with default JWT verification enabled. It is called by the authenticated owner workspace:
+
+    supabase functions deploy bookly-appointment-status-email
+
+5. In Supabase Dashboard → Edge Functions, confirm all three functions are deployed and active.
+
+The Edge Functions use Supabase's server-provided project environment and server-side privileged key. Do not copy that key into frontend configuration.
+
+## 5. Configure appointment email notifications (Resend)
+
+Appointment emails are sent by the Supabase Edge Functions through the buyer's own Resend account.
+
+1. Create or sign in to the buyer's Resend account.
+2. Add a domain or subdomain that the buyer controls.
+3. Add the DNS records Resend provides (typically SPF/DKIM) at the domain's DNS host.
+4. Wait until Resend reports the domain as verified.
+5. Create a Resend API key with email-sending permission and copy it securely.
+6. In Supabase Dashboard → Edge Functions → Secrets, add:
+
+| Secret name | Value |
+|---|---|
+| RESEND_API_KEY | The buyer's Resend API key |
+| BOOKLY_EMAIL_FROM | A sender on the verified domain, e.g. BOOKLY PRO <bookings@yourdomain.com> |
+| BOOKLY_EMAIL_REPLY_TO | Optional reply-to address monitored by the business |
+
+7. Save the secrets. Do not add them to config.js or commit them to source control.
+8. In the BOOKLY owner workspace, open Business profile, enter the business notification email and save.
+9. Make a test booking using an email address that can receive messages. Check both the customer inbox and business notification inbox. Also test confirming and cancelling a booking.
+
+**Testing mode:** Resend's test sender onboarding@resend.dev is restricted to permitted test recipients (normally the account owner's verified email). It is not a production sender for arbitrary customers. A verified sender domain is required before sending to real customers.
+
+**Two separate email systems:** Supabase Auth email/SMTP handles owner registration and password recovery. Resend handles booking-request notifications and customer appointment status messages. Configuring one does not automatically configure the other.
+
+## 6. First-time owner setup
+
+1. Open the installed admin.html page over HTTPS.
+2. Choose Create account and register with the business owner's email address.
+3. Complete any email verification requested by Supabase Auth, then sign in.
+4. Open Business profile and set the business name, public booking slug, business notification email, phone (optional) and timezone.
+5. Open Services and add at least one service.
+6. Open Team members and add at least one active team member.
+7. Open Business profile → Weekly opening hours and set the days/times when appointments may be requested.
+8. Add unavailable periods under Block time off when needed.
+9. Copy the public booking link shown in the workspace and test it in a private/incognito browser window.
+
+## 7. Public booking URL
+
+The public page uses this pattern:
+
+    https://YOUR-HOST/bookly/booking.html?business=YOUR-BUSINESS-SLUG
+
+Replace the example host and slug with the actual installation address and slug saved in the business profile. Share this URL on the business website or with customers.
+
+Customers do not need a BOOKLY account. They select a service, team member, date and available time, then enter their contact details and submit a booking request.
+
+A submitted request is initially **pending**. It is not automatically confirmed. The business owner must review it and confirm or cancel it from the workspace.
+
+## 8. Go-live checklist
+
+- [ ] Dedicated Supabase project created for this installation.
+- [ ] database/schema.sql executed successfully.
+- [ ] bookly_pro added to Exposed schemas.
+- [ ] Auth Site URL and allowed redirect URLs set to the production HTTPS address.
+- [ ] Production Supabase Auth email delivery configured.
+- [ ] Frontend config.js contains only the project URL and publishable key.
+- [ ] All three Edge Functions deployed and active.
+- [ ] Resend domain verified and email secrets configured.
+- [ ] Business profile and notification email saved.
+- [ ] At least one service, team member and weekly schedule configured.
+- [ ] Owner registration, sign-in and password recovery tested.
+- [ ] Public guest booking tested from another browser/device.
+- [ ] Customer and business booking-request emails checked.
+- [ ] Customer confirmation and cancellation emails checked.
+- [ ] Backup, privacy notice, data retention and deletion procedures reviewed.
+
+Do not accept real customer bookings until the buyer has completed the go-live checks.
+
+## 9. Troubleshooting
+
+| Symptom | Checks |
+|---|---|
+| Admin page says it is not configured | Confirm config.js exists beside the HTML files and contains the correct project URL and publishable key. |
+| Owner workspace cannot load data | Confirm bookly_pro is in Exposed schemas, the schema script completed and the owner is signed in. Review Supabase API logs. |
+| Sign-up or password recovery email does not arrive | Check Supabase Auth SMTP/provider configuration, spam folder, Auth URL configuration and email templates. |
+| Public booking page says it is not configured | Check the URL contains the correct ?business=... slug and frontend configuration is valid. |
+| No services or team members appear | Add at least one active service and one active team member. |
+| No available times appear | Check opening hours, service duration, selected team member, existing appointments and blocked periods. |
+| Booking is saved but email is unavailable | Check Resend domain verification, API key, sender address and Supabase Edge Function logs. A booking can be saved even if an email provider rejects a notification. |
+| Resend rejects recipients | A test sender is restricted. Verify a domain in Resend and use a sender address on that domain. |
+| Owner cannot access another business | This is expected: owner data is isolated by Row Level Security. |
+
+## 10. Backups, privacy and maintenance
+
+The buyer is responsible for customer communications, lawful basis, privacy notices, retention periods, deletion requests, backups and access to their Supabase and hosting accounts.
+
+Before updates, take a database backup and a copy of deployed application files. Test updates on staging when possible. Keep Supabase and hosting credentials private and restrict dashboard access to trusted administrators.
+
+BOOKLY PRO is self-hosted source code. It does not include managed hosting, a managed database, an email-provider service, legal advice or ongoing maintenance.
