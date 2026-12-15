@@ -8,7 +8,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - The distributable ZIP excludes the live `config.js` and includes the database schema, all three production Edge Functions, configuration template and setup documentation.
 - Candidate validation includes owner-vs-other-user RLS impersonation, a transactional scratch-schema installation test, inline script syntax checks and escaping of API-provided names in booking selectors.
 - This is still a release candidate, not yet an approved commercial release; see the remaining release gates.
-- Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
+- Buyer-facing installation, owner and email guides are included in this package. The live guest booking and customer test-email path passed on 2026-12-15; clean-install Auth checks, genuine marketplace screenshots and production sender-domain setup remain outstanding. Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
 
 ## Documentation
 - `INSTALLATION-GUIDE.md` — buyer installation, Supabase setup, hosting and Edge Function deployment.
