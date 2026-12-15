@@ -143,3 +143,21 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Checked inline JavaScript syntax with Node.js for `admin.html`, `booking.html`, `index.html` and `config.example.js`; all passed.
 - [x] Rebuilt a final source archive with the corrected README and marketplace checklist; the final archive checksum is recorded separately at handoff.
 - [ ] The fresh final public booking POST, clean-install Auth smoke tests and production email delivery remain unverified. Archive integrity and static syntax checks do not replace these runtime tests.
+
+
+## Verification update — 2026-12-15
+
+- [x] Confirmed the existing Supabase project `Trading Journal` (ref `gquznadnquwbkmieaema`) is ACTIVE_HEALTHY in `eu-west-1`; no additional Supabase project was created.
+- [x] Confirmed the isolated application schema `bookly_pro` exists with eight application tables and RLS enabled on all eight.
+- [x] Confirmed eight scoped RLS policies are present: owner-scoped policies for businesses, services, staff, customers, appointments, working hours and blocked times; service-role-only access for public booking attempts.
+- [x] Confirmed the demo fixture remains intact: one demo business, one active service, one active team member and five weekday working-hours rows.
+- [x] Confirmed zero customers, zero appointments, zero blocked-time rows and zero public booking-attempt rows after the rollback-only overlap test.
+- [x] Ran a rollback-only database test on 2026-12-15: a second appointment overlapping the first for the same staff member was rejected by the database exclusion constraint. The transaction was rolled back.
+- [x] Confirmed all three deployed BOOKLY Edge Functions are ACTIVE. The deployed `bookly-public-booking` source matches the GitHub `main` source byte-for-byte (deployed function version 3).
+- [x] Reconfirmed Supabase logs from 2026-12-14 show public catalogue CORS preflight and GET requests returning HTTP 200, with all six catalogue data reads returning HTTP 200. Earlier owner-workspace reads for all six authenticated tables also returned HTTP 200.
+- [x] Confirmed the GitHub Pages source tree contains the BOOKLY demo, owner workspace, public booking page, live configuration, SQL schema and all three Edge Function sources under `Mysite/bookly/`.
+- [ ] A fresh public guest-booking HTTP POST has not been run in this pass. Do not claim a new end-to-end booking test.
+- [ ] Supabase Auth sign-up/sign-in/password-recovery and live Resend email delivery are not freshly verified. Project secrets cannot be read through the available connection.
+- [ ] The shared Trading Journal project is a development/demo environment. Do not use it for real customer appointments; production/customer deployments require a dedicated Supabase project and their own Auth email and Resend configuration.
+
+**Current decision:** the existing Trading Journal backend and BOOKLY demo configuration are present and healthy; no new Supabase project or destructive database change is needed. The remaining release blockers are fresh live booking POST, production Auth/email configuration, and real screenshots/clean-install validation.
