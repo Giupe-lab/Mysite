@@ -177,3 +177,15 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Live sign-up/login/password-recovery and Resend email delivery remain unverified in this pass because no test mailbox/account or secret inspection is available.
 
 **Collaudo verdict:** database integrity, owner isolation, booking persistence/status transition and overlap protection PASS. Public frontend-to-Edge-Function guest booking and live email delivery remain NOT VERIFIED. Do not mark the product as fully release-ready until those two end-to-end checks are completed.
+
+## Live guest booking and customer email confirmation — 2026-12-15
+
+- [x] User submitted a real guest booking through the live public booking page.
+- [x] The page returned the success message confirming that a confirmation email had been sent.
+- [x] User confirmed the email arrived in the test mailbox.
+- [x] This confirms the public booking request and customer notification path worked in the connected demo configuration at the time of the test.
+- [ ] Delivery to the business notification address was not independently confirmed in this test.
+- [ ] Resend test-mode restrictions still apply. Arbitrary customer/business recipients require the buyer's own verified sender domain and production Resend configuration.
+- [ ] Clean-install owner sign-up, sign-in and password-recovery tests remain outstanding.
+
+**Updated assessment:** the live guest booking and customer test-email path have now passed in the connected demo. This does not replace a clean buyer-project installation test or production sender-domain verification.
