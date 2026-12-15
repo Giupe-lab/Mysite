@@ -10,6 +10,13 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - This is still a release candidate, not yet an approved commercial release; see the remaining release gates.
 - Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
 
+## Documentation
+- `INSTALLATION-GUIDE.md` — buyer installation, Supabase setup, hosting and Edge Function deployment.
+- `OWNER-GUIDE.md` — daily use of the business workspace.
+- `EMAIL-SETUP.md` — Supabase Auth email and Resend production configuration.
+- `QA-REPORT.md` — verification history and known release limitations.
+- `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.
+
 ## Live preview
 - Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
 - Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
