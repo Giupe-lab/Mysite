@@ -84,7 +84,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [x] Full schema installation script dry-run in a separate scratch schema inside a transaction; rolled back after verifying all objects
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
 - [x] Earlier isolated QA tested booking-request and appointment status email flows with a verified Resend test recipient; buyer must configure a verified production sender domain
-- [ ] Fresh booking POST and notification delivery re-tested against the final release candidate (not yet verified in the current shared demo)
+- [x] Live guest booking POST and customer test-email delivery verified on 2026-12-15; business notification and arbitrary production recipients still require buyer-domain setup
 - [ ] Authentication sign-up/sign-in tested on a clean installation
 - [ ] Password recovery tested on a clean installation
 - [ ] Business profile and opening hours tested on a clean installation
@@ -93,6 +93,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
 - [x] Listing accurately documents email notifications and required Resend configuration
+- [x] Buyer installation, owner usage and email setup guides added to the source package
 - [x] Final ZIP extracted in a clean folder and inline JavaScript syntax checked (see QA-REPORT.md)
 - [ ] Three to nine genuine product screenshots captured
 - [x] Product cover (1600×800 JPG) and icon (400×400 PNG) prepared as separate marketplace upload assets
