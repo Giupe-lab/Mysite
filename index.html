@@ -328,8 +328,10 @@ document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
       window.gtag('event','codester_click',{product:product,item_id:item[1],destination:href,transport_type:'beacon'});
       return;
     }
-    if(/\/indexhtml\/erp\/?(?:[?#]|$)/i.test(href)){product='orvex';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
+    if(/\/Mysite\/orvex\/?(?:[?#]|$)/i.test(href)){product='orvex';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
     if(/\/Mysite\/klyro\/?(?:[?#]|$)/i.test(href)){product='klyro';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
+     if(/\/Mysite\/docutide\/?(?:[?#]|$)/i.test(href)){product='docutide';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
+     if(/\/Mysite\/bookly-product\/?(?:[?#]|$)/i.test(href)){product='bookly';window.gtag('event','product_landing_click',{product:product,destination:href,transport_type:'beacon'});return;}
     if(/\/erp\/demo\.html(?:[?#]|$)/i.test(href))product='orvex';
     else if(/\/crm\/demo\.html(?:[?#]|$)/i.test(href))product='klyro';
     else if(/^https?:\/\/docutide-pro\.ethiodeploy\.app(?:[/?#]|$)/i.test(href))product='docutide';
