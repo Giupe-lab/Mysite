@@ -48,10 +48,10 @@ Deno.serve(async(req:Request)=>{
    return reply({ok:true,message:"Your appointment has been cancelled. If you already paid, contact the business about any refund."});
   }
   const starts=String(body.starts_at||""),start=new Date(starts);if(!starts||!Number.isFinite(start.getTime())||start<=new Date()||start>new Date(Date.now()+180*86400000))return reply({error:"Choose a valid future date within 180 days."},400);
-  const slot=await getSlotContext(db,b,a.staff_id,start,Number(s.duration_minutes),a.id);if(slot.error)return reply({error:slot.error},409);
-  const {error}=await db.from("appointments").update({starts_at:start.toISOString(),ends_at:slot.end.toISOString()}).eq("id",a.id).eq("status",a.status);if(error){if(error.code==="23P01")return reply({error:"That time has just been taken. Choose another slot."},409);throw error}
+  const slot=await getSlotContext(db,b,a.staff_id,start,Number(s.duration_minutes),a.id);if(slot.error)return reply({error:slot.error},409);if(!slot.end)return reply({error:"Unable to validate the selected time."},500);const newEnd=slot.end;
+  const {error}=await db.from("appointments").update({starts_at:start.toISOString(),ends_at:newEnd.toISOString()}).eq("id",a.id).eq("status",a.status);if(error){if(error.code==="23P01")return reply({error:"That time has just been taken. Choose another slot."},409);throw error}
   const date=new Intl.DateTimeFormat("en-GB",{timeZone:b.timezone||"Europe/Rome",dateStyle:"long",timeStyle:"short"}).format(start);
   await email(c.email,"Appointment rescheduled — "+b.name,"<p>Hello "+esc(c.full_name)+", your appointment for "+esc(s.name)+" has been moved to "+esc(date)+".</p>");
-  return reply({ok:true,message:"Your appointment has been rescheduled.",appointment:{starts_at:start.toISOString(),ends_at:slot.end.toISOString()}});
+  return reply({ok:true,message:"Your appointment has been rescheduled.",appointment:{starts_at:start.toISOString(),ends_at:newEnd.toISOString()}});
  }catch(e){console.error("customer manage error",e);return reply({error:"Unable to manage this appointment right now."},500)}
 });
