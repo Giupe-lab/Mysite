@@ -94,7 +94,7 @@ begin
      (new.business_id,new.id,'reminder_2h',new.starts_at-interval '2 hours','pending')
    on conflict(appointment_id,notification_type) do update
      set scheduled_at=excluded.scheduled_at,status='pending',attempts=0,sent_at=null,last_error=null
-     where bookly_pro.notification_outbox.status <> 'sent';
+     where bookly_pro.notification_outbox.status <> 'sent' or old.starts_at is distinct from new.starts_at;
    update bookly_pro.notification_outbox set status='cancelled'
      where appointment_id=new.id and status='pending'
        and scheduled_at <= now();
