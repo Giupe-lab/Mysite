@@ -39,7 +39,7 @@ Deno.serve(async(req:Request)=>{
   const hours=Number(b.customer_cancellation_notice_hours??24),deadline=new Date(new Date(a.starts_at).getTime()-hours*3600000);
   if(new Date()>=deadline)return reply({error:"The online change deadline has passed. Please contact the business."},409);
   if(action==="cancel"){
-   const {error}=await db.from("appointments").update({status:"cancelled"}).eq("id",a.id).eq("status",a.status);if(error)throw error;
+   const {data:cancelled,error}=await db.from("appointments").update({status:"cancelled"}).eq("id",a.id).eq("status",a.status).select("id").maybeSingle();if(error)throw error;if(!cancelled)return reply({error:"This appointment has already changed. Refresh the page."},409);
    const {data:pending}=await db.from("payments").select("stripe_checkout_session_id").eq("appointment_id",a.id).eq("status","pending");
    const stripe=Deno.env.get("STRIPE_SECRET_KEY");if(stripe)for(const p of pending||[])if(p.stripe_checkout_session_id)try{await fetch("https://api.stripe.com/v1/checkout/sessions/"+p.stripe_checkout_session_id+"/expire",{method:"POST",headers:{Authorization:"Bearer "+stripe}})}catch(_){}
    await db.from("payments").update({status:"expired",updated_at:new Date().toISOString()}).eq("appointment_id",a.id).eq("status","pending");
@@ -49,7 +49,7 @@ Deno.serve(async(req:Request)=>{
   }
   const starts=String(body.starts_at||""),start=new Date(starts);if(!starts||!Number.isFinite(start.getTime())||start<=new Date()||start>new Date(Date.now()+180*86400000))return reply({error:"Choose a valid future date within 180 days."},400);
   const slot=await getSlotContext(db,b,a.staff_id,start,Number(s.duration_minutes),a.id);if(slot.error)return reply({error:slot.error},409);if(!slot.end)return reply({error:"Unable to validate the selected time."},500);const newEnd=slot.end;
-  const {error}=await db.from("appointments").update({starts_at:start.toISOString(),ends_at:newEnd.toISOString()}).eq("id",a.id).eq("status",a.status);if(error){if(error.code==="23P01")return reply({error:"That time has just been taken. Choose another slot."},409);throw error}
+  const {data:updated,error}=await db.from("appointments").update({starts_at:start.toISOString(),ends_at:newEnd.toISOString()}).eq("id",a.id).eq("status",a.status).select("id").maybeSingle();if(error){if(error.code==="23P01")return reply({error:"That time has just been taken. Choose another slot."},409);throw error}if(!updated)return reply({error:"This appointment has already changed. Refresh the page."},409)
   const date=new Intl.DateTimeFormat("en-GB",{timeZone:b.timezone||"Europe/Rome",dateStyle:"long",timeStyle:"short"}).format(start);
   await email(c.email,"Appointment rescheduled — "+b.name,"<p>Hello "+esc(c.full_name)+", your appointment for "+esc(s.name)+" has been moved to "+esc(date)+".</p>");
   return reply({ok:true,message:"Your appointment has been rescheduled.",appointment:{starts_at:start.toISOString(),ends_at:newEnd.toISOString()}});
