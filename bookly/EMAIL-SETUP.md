@@ -76,7 +76,19 @@ For production, verify a domain and use a sender on that domain. Each BOOKLY pur
 | Owner confirms appointment | Customer | Resend |
 | Owner cancels appointment | Customer | Resend |
 
-## E. Troubleshooting
+## E. Automated appointment reminders
+
+The 0.6.0 reminder worker sends a 24-hour and a 2-hour reminder for confirmed appointments. To activate it:
+
+1. Enable `pg_cron`, `pg_net` and Supabase Vault in the dedicated project.
+2. Set a long random `BOOKLY_CRON_SECRET` Edge Function secret.
+3. Configure the placeholders in `database/scheduling.sql` and run it once.
+4. Confirm the `bookly-reminders-every-five-minutes` job is active.
+5. Test a future appointment and inspect the notification queue and Resend logs.
+
+See `INSTALLATION-GUIDE.md` for the complete scheduler setup. Reminder delivery is not active until this database job is installed.
+
+## F. Troubleshooting
 
 - **No owner verification/reset email:** check Supabase Auth SMTP/provider settings, Auth templates, redirect URLs and provider delivery logs.
 - **Customer email missing:** check RESEND_API_KEY, BOOKLY_EMAIL_FROM, sender-domain verification and Resend logs.
