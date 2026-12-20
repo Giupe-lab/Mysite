@@ -29,7 +29,10 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Automatic customer email when the owner confirms or cancels an appointment
 - Stripe Checkout for full payment or a configurable deposit, with signature-verified webhooks, refund-status synchronization and a payment ledger
 - Customer self-service portal with secure high-entropy links to view, reschedule or cancel appointments
-- Scheduled 24-hour and 2-hour email reminders with retry handling\n- Optional Google Calendar OAuth connection with encrypted server-side refresh tokens\n- Automatic create/update/delete of BOOKLY appointment events, with a retry queue\n- External Google Calendar busy-time checks in both the booking interface and server-side validation
+- Scheduled 24-hour and 2-hour email reminders with retry handling
+- Optional Google Calendar OAuth connection with encrypted server-side refresh tokens
+- Automatic create/update/delete of BOOKLY appointment events, with a retry queue
+- External Google Calendar busy-time checks in both the booking interface and server-side validation
 - Server-side validation of service, opening hours, blocked periods and slot conflicts, plus database-level overlap protection
 - Tenant-aware PostgreSQL schema and Row Level Security policies
 - Public booking catalogue and server-side booking submission endpoints
@@ -45,7 +48,8 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Supabase publishable key and project URL
 - Resend account, API key and verified sender domain for booking notifications and reminders
 - Stripe account, secret API key and webhook signing secret when payments are enabled
-- Supabase pg_cron, pg_net and Vault when automatic reminders and Google Calendar sync queue processing are enabled\n- Google Cloud project, Calendar API and Web OAuth credentials when Google Calendar is enabled
+- Supabase pg_cron, pg_net and Vault when automatic reminders and Google Calendar sync queue processing are enabled
+- Google Cloud project, Calendar API and Web OAuth credentials when Google Calendar is enabled
 - Production Supabase Auth email delivery for owner registration and password recovery
 - Modern browser
 
@@ -56,7 +60,8 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Token-protected customer portal and Stripe Checkout Edge Function sources
 - Signed Stripe webhook and scheduled reminder worker
 - Authenticated appointment status email Edge Function
-- 0.6.0 and 0.7.0 database migrations and Vault-backed reminder/Google sync scheduling SQL\n- Google Calendar OAuth and sync Edge Function sources plus shared token encryption helper
+- 0.6.0 and 0.7.0 database migrations and Vault-backed reminder/Google sync scheduling SQL
+- Google Calendar OAuth and sync Edge Function sources plus shared token encryption helper
 - Configuration example
 - Installation and deployment guide
 - Interactive front-end demo with sample data
@@ -103,7 +108,10 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [x] Public booking request tested end-to-end in an earlier isolated QA environment (see QA-REPORT.md)
 - [ ] Fresh public booking POST and customer portal view/reschedule/cancel verified against a dedicated 0.6.0 installation
 - [ ] Stripe test-mode Checkout and signed webhook verified end-to-end before enabling live keys
-- [ ] Vault-backed reminder and Google sync cron jobs installed; test 24-hour/2-hour email delivery on buyer's Resend configuration\n- [ ] Google OAuth consent screen and credentials configured; OAuth connection and token refresh verified\n- [ ] Google sync cron worker verified for create/update/cancel and retry behavior\n- [ ] External Google busy-time blocking verified in the UI and server-side booking endpoint
+- [ ] Vault-backed reminder and Google sync cron jobs installed; test 24-hour/2-hour email delivery on buyer's Resend configuration
+- [ ] Google OAuth consent screen and credentials configured; OAuth connection and token refresh verified
+- [ ] Google sync cron worker verified for create/update/cancel and retry behavior
+- [ ] External Google busy-time blocking verified in the UI and server-side booking endpoint
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
 - [x] Listing accurately documents email notifications and required Resend configuration
