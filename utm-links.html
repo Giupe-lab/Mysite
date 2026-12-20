@@ -15,13 +15,14 @@ main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.ey
 <body><main>
 <div class="eyebrow">NEXORA STUDIO · CAMPAIGN TOOLS</div>
 <h1>Generatore di link tracciati</h1>
-<p>Seleziona la destinazione e il canale. Otterrai un link breve e pulito: il sistema applicherà i parametri di campagna dietro le quinte, mantenendo il tracciamento GA4.</p>
+<p>Seleziona la destinazione e il canale. Otterrai un link breve e pulito: il codice breve nasconde i dettagli della campagna; i parametri UTM vengono applicati alla destinazione per il tracciamento GA4.</p>
 <section class="panel">
 <div class="grid">
 <div class="field"><label for="destination">Pagina di destinazione</label><select id="destination">
 <option value="nexora">NEXORA Studio — homepage</option>
 <option value="orvex">ORVEX — pagina prodotto</option>
 <option value="klyro">KLYRO — pagina prodotto</option>
+<option value="docutide">DocuTide Pro — pagina prodotto</option>
 <option value="bookly">BOOKLY PRO — pagina prodotto</option>
 <option value="orvex-demo">ORVEX — demo interattiva</option>
 <option value="klyro-demo">KLYRO — demo interattiva</option>
@@ -34,7 +35,7 @@ main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.ey
 <div class="field"><label for="campaign">Nome campagna</label><input id="campaign" value="nexora_traffic" maxlength="80"></div>
 <div class="field"><label for="content">Posizionamento (facoltativo)</label><input id="content" placeholder="es. post_organico oppure commento"></div>
 </div>
-<div class="output"><label for="result">Link pronto da condividere</label><input id="result" readonly aria-live="polite"></div>
+<div class="output"><label for="result">Link breve pronto da condividere</label><input id="result" readonly aria-live="polite"></div>
 <div class="actions"><button id="copy" type="button">Copia link</button><button id="open" class="secondary" type="button">Apri pagina</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
