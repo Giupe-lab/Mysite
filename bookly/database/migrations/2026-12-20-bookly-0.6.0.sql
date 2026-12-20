@@ -36,6 +36,7 @@ create table if not exists bookly_pro.payments (
 );
 create index if not exists payments_business_created_idx on bookly_pro.payments(business_id,created_at desc);
 create index if not exists payments_appointment_idx on bookly_pro.payments(appointment_id);
+create unique index if not exists payments_one_pending_per_appointment on bookly_pro.payments(appointment_id) where status='pending';
 
 create table if not exists bookly_pro.customer_manage_tokens (
  id uuid primary key default gen_random_uuid(),
