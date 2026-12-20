@@ -24,9 +24,10 @@ Do not install BOOKLY PRO into a Supabase project containing unrelated applicati
 3. Open SQL Editor.
 4. Open the supplied file database/schema.sql, copy its complete contents and run it once.
 5. Confirm the script completes without errors. It creates the bookly_pro schema, application tables, indexes, Row Level Security policies and appointment-overlap constraint.
-6. Open Project Settings → API and add bookly_pro to Exposed schemas.
-7. Do not grant public/anonymous direct access to application tables. The supplied SQL grants the required permissions to authenticated owners and the service role; public booking endpoints use server-side functions.
-8. In Authentication → URL Configuration, set the Site URL to the final HTTPS URL of the BOOKLY installation. Add the exact installation URL/path to allowed redirect URLs.
+6. Run migrations in this order: `database/migrations/2026-12-20-bookly-0.6.0.sql`, `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql`, then `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql`.
+7. Open Project Settings → API and add bookly_pro to Exposed schemas.
+8. Do not grant public/anonymous direct access to application tables. The supplied SQL grants the required permissions to authenticated owners and the service role; public booking endpoints use server-side functions.
+9. In Authentication → URL Configuration, set the Site URL to the final HTTPS URL of the BOOKLY installation. Add the exact installation URL/path to allowed redirect URLs.
 
 ### Owner account email
 
@@ -74,9 +75,14 @@ Using a terminal:
 
 4. Deploy the appointment status email endpoint with default JWT verification enabled. It is called by the authenticated owner workspace:
 
-    supabase functions deploy bookly-appointment-status-email\nsupabase functions deploy bookly-google-calendar --no-verify-jwt\nsupabase functions deploy bookly-google-sync --no-verify-jwt
+    supabase functions deploy bookly-appointment-status-email
 
-5. In Supabase Dashboard → Edge Functions, confirm all seven functions are deployed and active.
+5. Deploy Google Calendar OAuth and sync endpoints with JWT verification disabled. The OAuth endpoint validates the signed-in owner; the sync worker validates its bearer token through the restricted Vault-backed RPC:
+
+    supabase functions deploy bookly-google-calendar --no-verify-jwt
+    supabase functions deploy bookly-google-sync --no-verify-jwt
+
+6. In Supabase Dashboard → Edge Functions, confirm all nine functions are deployed and active.
 
 The Edge Functions use Supabase's server-provided project environment and server-side privileged key. Do not copy that key into frontend configuration.
 
@@ -122,14 +128,36 @@ BOOKLY does not store card details. Stripe hosts the checkout page. Refunds are 
 
 1. Ensure Resend API key and verified sender are configured as described in the email section.
 2. In Supabase Dashboard → Integrations/Database Extensions, enable `pg_cron`, `pg_net` and Vault.
-3. Generate a long random secret and save it as the Edge Function secret `BOOKLY_CRON_SECRET`.
-4. Edit `database/scheduling.sql`: replace the project URL, publishable key and cron secret placeholders with the values for this installation. Run the file once in SQL Editor.
-5. Confirm the `bookly-reminders-every-five-minutes` job is active in Supabase Cron.
+3. Edit `database/scheduling.sql`: replace the project URL and publishable key placeholders. The script generates a random bearer token inside Vault and installs both scheduled jobs. No `BOOKLY_CRON_SECRET` Edge Function secret is required.
+4. Run the scheduling SQL once in SQL Editor.
+5. Confirm both `bookly-reminders-every-five-minutes` and `bookly-google-calendar-sync-every-five-minutes` jobs are active in Supabase Cron.
 6. Create a test appointment far enough in the future to exercise the reminder queue, then test the worker and email delivery. The worker retries transient failures up to five times.
 
 The reminder worker sends 24-hour and 2-hour emails. If an appointment is cancelled, pending reminders are cancelled. Rescheduling recalculates future reminder times.
 
-## 8. First-time owner setup
+## 8. Configure Google Calendar
+
+Google Calendar is optional and requires a Google Cloud project controlled by the buyer.
+
+1. In Google Cloud Console, create/select a project and enable the Google Calendar API.
+2. Configure the OAuth consent screen for the intended audience. While the app is in Testing, add the Google accounts that will test it. Google may require verification before broad external use because Calendar scopes are sensitive.
+3. Create an OAuth client ID of type **Web application**.
+4. Add this exact Authorized redirect URI, replacing the project reference:
+   
+       https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-google-calendar
+
+5. In Supabase Dashboard → Edge Functions → Secrets, add:
+   - `GOOGLE_CLIENT_ID`: the Web OAuth client ID.
+   - `GOOGLE_CLIENT_SECRET`: the matching client secret.
+   - `GOOGLE_TOKEN_ENCRYPTION_KEY`: a unique base64-encoded random 32-byte key. Generate with `openssl rand -base64 32`. Back it up securely; losing it requires every connected owner to reconnect.
+   - `BOOKLY_PUBLIC_URL`: optional; the public base URL including the `bookly` folder. If omitted, the source's demo fallback is used, so production installations should set their own URL.
+6. Deploy `bookly-google-calendar` and `bookly-google-sync` if not already deployed.
+7. Open BOOKLY Settings → Google Calendar and choose **Connect Google Calendar**. Authorize the Google account. The current version uses the primary calendar.
+8. Test creating, rescheduling and cancelling a confirmed booking, plus an external Google event that should block a slot.
+
+BOOKLY adds or updates events for confirmed appointments and removes its corresponding event when an appointment is cancelled or moved out of Confirmed status. External Google busy periods are checked both when displaying availability and when a booking is submitted. Google edits do not change BOOKLY appointment records; BOOKLY remains the source of truth. Event titles do not include customer names or contact details.
+
+## 9. First-time owner setup
 
 1. Open the installed admin.html page over HTTPS.
 2. Choose Create account and register with the business owner's email address.
@@ -141,7 +169,7 @@ The reminder worker sends 24-hour and 2-hour emails. If an appointment is cancel
 8. Add unavailable periods under Block time off when needed.
 9. Copy the public booking link shown in the workspace and test it in a private/incognito browser window.
 
-## 9. Public booking URL
+## 10. Public booking URL
 
 The public page uses this pattern:
 
@@ -153,7 +181,7 @@ Customers do not need a BOOKLY account. They select a service, team member, date
 
 A submitted request is initially **pending**. It is not automatically confirmed. The business owner must review it and confirm or cancel it from the workspace.
 
-## 10. Go-live checklist
+## 11. Go-live checklist
 
 - [ ] Dedicated Supabase project created for this installation.
 - [ ] database/schema.sql executed successfully.
@@ -162,10 +190,10 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 - [ ] Production Supabase Auth email delivery configured.
 - [ ] Frontend config.js contains only the project URL and publishable key.
 - [ ] All nine Edge Functions deployed and active.\n- [ ] Google Calendar OAuth credentials, encryption key and redirect URI configured (if Calendar sync is enabled).\n- [ ] Google Calendar authorization, event creation/update/cancellation and external busy-time blocking tested (if enabled).
-- [ ] 0.6.0 migration applied to the dedicated project.
+- [ ] 0.6.0, 0.7.0 and 0.7.1 migrations applied to the dedicated project.
 - [ ] Stripe test-mode checkout and signed webhook tested.
 - [ ] Stripe live-mode keys and webhook enabled only after test-mode success.
-- [ ] pg_cron reminder job active and test reminders delivered.
+- [ ] pg_cron reminder and Google Calendar sync jobs active and test reminders delivered.
 - [ ] Customer portal view, reschedule and cancellation tested.
 - [ ] Resend domain verified and email secrets configured.
 - [ ] Business profile and notification email saved.
@@ -178,7 +206,7 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 
 Do not accept real customer bookings until the buyer has completed the go-live checks.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 | Symptom | Checks |
 |---|---|
@@ -192,7 +220,7 @@ Do not accept real customer bookings until the buyer has completed the go-live c
 | Resend rejects recipients | A test sender is restricted. Verify a domain in Resend and use a sender address on that domain. |
 | Owner cannot access another business | This is expected: owner data is isolated by Row Level Security. |
 
-## 12. Backups, privacy and maintenance
+## 13. Backups, privacy and maintenance
 
 The buyer is responsible for customer communications, lawful basis, privacy notices, retention periods, deletion requests, backups and access to their Supabase and hosting accounts.
 
