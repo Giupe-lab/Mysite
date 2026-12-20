@@ -36,7 +36,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Public customer booking form with live availability and no customer account requirement
 - Customer and business booking emails, paid-booking confirmation and cancellation/reschedule notices through Resend
 - Token-protected customer portal to view, reschedule or cancel appointments without creating an account
-- Stripe Checkout for full payment or configurable deposits, with signed webhooks and a payment ledger
+- Stripe Checkout for full payment or configurable deposits, with signed webhooks, refund-status synchronization and a payment ledger
 - Automatic 24-hour and 2-hour email reminders through Supabase Cron, pg_net and Resend
 - Server-side validation of services, team member, schedule and overlapping bookings; payment-free slots are confirmed automatically, while payment-required slots are held until Stripe confirms payment
 - PostgreSQL Row Level Security and business-scoped relationships
@@ -66,7 +66,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
 11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`, and `BOOKLY_PUBLIC_URL` (the public base URL including the BOOKLY folder). For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Set a long random `BOOKLY_CRON_SECRET` for reminders. Never put secrets in `config.js` or frontend code.
-12. In Stripe Dashboard, add a webhook endpoint at `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-stripe-webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`; copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
+12. In Stripe Dashboard, add a webhook endpoint at `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-stripe-webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and `charge.refunded`; copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
 13. In Settings → Business profile, set the public website base URL, payment policy (none/full/deposit), deposit percentage and customer change deadline.
 14. Enable `pg_cron`, `pg_net` and Vault in the dedicated Supabase project. Edit `database/scheduling.sql` with the project URL, publishable key and same cron secret as `BOOKLY_CRON_SECRET`, then run it once in SQL Editor.
 15. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
