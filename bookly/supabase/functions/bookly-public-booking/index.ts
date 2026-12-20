@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
     if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
 
     const normalizedEmail = email.trim().toLowerCase();
-    const { data: existingCustomer, error: customerLookupError } = await admin.from("customers").select("id").eq("business_id", business.id).ilike("email", normalizedEmail).order("created_at", { ascending: true }).limit(1).maybeSingle();
+    const { data: existingCustomer, error: customerLookupError } = await admin.from("customers").select("id").eq("business_id", business.id).eq("email", normalizedEmail).order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (customerLookupError) throw customerLookupError;
     let customerId = existingCustomer?.id;
     let createdCustomer = false;
