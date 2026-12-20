@@ -1,0 +1,32 @@
+-- BOOKLY PRO 0.6.0 — scheduled reminders
+-- Run only after enabling pg_cron, pg_net and Supabase Vault on a dedicated BOOKLY project.
+-- Replace all three placeholder values with the buyer's own project details.
+-- Generate a unique long random cron secret and set the same value as BOOKLY_CRON_SECRET
+-- in Supabase Dashboard > Edge Functions > Secrets.
+
+select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co','bookly_project_url');
+select vault.create_secret('sb_publishable_YOUR_KEY','bookly_publishable_key');
+select vault.create_secret('REPLACE_WITH_A_LONG_RANDOM_CRON_SECRET','bookly_cron_secret');
+
+select cron.schedule(
+ 'bookly-reminders-every-five-minutes',
+ '*/5 * * * *',
+ $job$
+ select net.http_post(
+   url := (select decrypted_secret from vault.decrypted_secrets where name='bookly_project_url') || '/functions/v1/bookly-send-reminders',
+   headers := jsonb_build_object(
+     'Content-Type','application/json',
+     'apikey',(select decrypted_secret from vault.decrypted_secrets where name='bookly_publishable_key'),
+     'Authorization','Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name='bookly_cron_secret')
+   ),
+   body := '{}'::jsonb,
+   timeout_milliseconds := 10000
+ );
+ $job$
+);
+
+-- Monitor:
+-- select jobid,jobname,schedule,active from cron.job where jobname='bookly-reminders-every-five-minutes';
+-- select * from cron.job_run_details order by start_time desc limit 20;
+-- Remove:
+-- select cron.unschedule('bookly-reminders-every-five-minutes');
