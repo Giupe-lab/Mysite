@@ -3,7 +3,7 @@
 Product name: BOOKLY PRO — Appointment & Booking Management System
 Suggested launch price: USD 29 (indicative only; confirm platform currency, taxes and licensing before publishing)
 Product type: Original web application source code
-Release candidate: 0.7.0-rc1
+Release candidate: 0.7.1-rc1
 Demo: https://giupe-lab.github.io/Mysite/bookly/
 Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
 Public booking demo (sample data): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=bookly-pro-demo
@@ -62,7 +62,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Interactive front-end demo with sample data
 
 ### Important notes
-This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (RESEND_API_KEY, BOOKLY_EMAIL_FROM, optional BOOKLY_EMAIL_REPLY_TO) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Stripe Checkout for full payments or deposits is included in source, but must be configured and tested with the buyer's own Stripe account and webhook secret. Automatic reminders require the buyer to enable pg_cron, pg_net and Vault and run the supplied scheduling SQL. SMS/WhatsApp, importing Google event edits into BOOKLY appointment records, Apple Calendar synchronization, recurring appointments, automated refunds, waitlists and native mobile apps are not included. Google Calendar uses the primary calendar; external events block availability but are not imported as BOOKLY appointments. Apply the 0.6.0 and 0.7.0 migrations only to a dedicated BOOKLY Supabase project. Google OAuth credentials, consent-screen configuration and Google API verification (if required for the intended audience) are buyer setup requirements. The integration must be tested on the buyer's own Google Cloud/Supabase configuration before production. The included demo uses sample data in browser storage and must not be used for real customer bookings.
+This is self-hosted source code, not a hosted subscription service. The buyer supplies and configures their own Supabase and hosting accounts. Booking emails require the buyer to configure Resend secrets (RESEND_API_KEY, BOOKLY_EMAIL_FROM, optional BOOKLY_EMAIL_REPLY_TO) in Supabase Edge Function Secrets. Live delivery must be tested with a verified sender domain before production use. Stripe Checkout for full payments or deposits is included in source, but must be configured and tested with the buyer's own Stripe account and webhook secret. Automatic reminders require the buyer to enable pg_cron, pg_net and Vault and run the supplied scheduling SQL. SMS/WhatsApp, importing Google event edits into BOOKLY appointment records, Apple Calendar synchronization, recurring appointments, automated refunds, waitlists and native mobile apps are not included. Google Calendar uses the primary calendar; external events block availability but are not imported as BOOKLY appointments. Apply the 0.6.0, 0.7.0 and 0.7.1 migrations only to a dedicated BOOKLY Supabase project. Google OAuth credentials, consent-screen configuration and Google API verification (if required for the intended audience) are buyer setup requirements. The source now uses Vault-backed cron authentication and does not require a separate `BOOKLY_CRON_SECRET` Edge Function secret. The integration must be tested on the buyer's own Google Cloud/Supabase configuration before production. The browser-only preview uses sample data; the connected owner workspace and booking backend use the isolated `bookly_pro` schema in the seller's ORVEX ERP Supabase project and contain no customer records. This shared demo backend must not be used for real customer bookings.
 
 ## Codester upload metadata
 - Prepared cover asset: BOOKLY_PRO_marketplace_cover.jpg (1600×800 promotional artwork; not a product screenshot).
@@ -92,7 +92,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - New products must be submitted in Workspace for first review; the Author API is for maintaining existing live products, not creating a new listing.
 
 ## Release gate — do not publish until all are checked
-- [ ] Dedicated buyer/test Supabase project provisioned, base schema plus 0.6.0 and 0.7.0 migrations applied; never use the shared Trading Journal project for customer data
+- [ ] Dedicated buyer/test Supabase project provisioned, base schema plus 0.6.0, 0.7.0 and 0.7.1 migrations applied; never use the shared Trading Journal project for customer data
 - [x] Full schema installation script dry-run in a separate scratch schema inside a transaction; rolled back after verifying all objects
 - [x] Public catalogue and booking Edge Functions deployed; authenticated status-email function deployed
 - [x] Earlier isolated QA tested booking-request and appointment status email flows with a verified Resend test recipient; buyer must configure a verified production sender domain
@@ -103,7 +103,7 @@ This is self-hosted source code, not a hosted subscription service. The buyer su
 - [x] Public booking request tested end-to-end in an earlier isolated QA environment (see QA-REPORT.md)
 - [ ] Fresh public booking POST and customer portal view/reschedule/cancel verified against a dedicated 0.6.0 installation
 - [ ] Stripe test-mode Checkout and signed webhook verified end-to-end before enabling live keys
-- [ ] Reminder scheduler installed and 24-hour/2-hour email delivery verified\n- [ ] Google OAuth consent screen and credentials configured; OAuth connection and token refresh verified\n- [ ] Google sync cron worker verified for create/update/cancel and retry behavior\n- [ ] External Google busy-time blocking verified in the UI and server-side booking endpoint
+- [ ] Vault-backed reminder and Google sync cron jobs installed; test 24-hour/2-hour email delivery on buyer's Resend configuration\n- [ ] Google OAuth consent screen and credentials configured; OAuth connection and token refresh verified\n- [ ] Google sync cron worker verified for create/update/cancel and retry behavior\n- [ ] External Google busy-time blocking verified in the UI and server-side booking endpoint
 - [x] Database overlap constraint tested; overlapping insert rejected (see QA-REPORT.md)
 - [x] RLS owner-vs-other-user isolation verified with authenticated role/JWT impersonation in SQL; second real signup account still recommended for clean-install smoke test
 - [x] Listing accurately documents email notifications and required Resend configuration
