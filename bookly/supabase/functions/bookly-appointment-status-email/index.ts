@@ -62,7 +62,7 @@ Deno.serve(async (req: Request) => {
 
     if (status === "cancelled") {
       const { data: pendingPayments, error: paymentLookupError } = await admin.from("payments").select("id,stripe_checkout_session_id").eq("appointment_id", appointment.id).eq("status", "pending");
-      if (paymentLookupError) throw paymentLookupError;
+      if (paymentLookupError && paymentLookupError.code !== "PGRST205" && paymentLookupError.code !== "42P01") throw paymentLookupError;
       const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
       for (const payment of pendingPayments || []) {
         if (stripeKey && payment.stripe_checkout_session_id) {
