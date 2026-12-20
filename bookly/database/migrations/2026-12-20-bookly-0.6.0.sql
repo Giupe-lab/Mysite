@@ -87,7 +87,7 @@ grant all on bookly_pro.payments,bookly_pro.customer_manage_tokens,bookly_pro.no
 grant usage on schema bookly_pro to service_role;
 
 create or replace function bookly_pro.sync_appointment_reminders()
-returns trigger language plpgsql security definer set search_path=pg_catalog,bookly_pro as $
+returns trigger language plpgsql security definer set search_path=pg_catalog,bookly_pro as $$
 declare
  rescheduled boolean := false;
 begin
