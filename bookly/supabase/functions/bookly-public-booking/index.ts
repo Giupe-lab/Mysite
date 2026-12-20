@@ -52,7 +52,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name,email,payment_mode,deposit_percent,currency,public_base_url").eq("slug", slug).maybeSingle();
     if (businessError || !business) return reply({ error: "Business not found." }, 404);
-    const { data: service, error: serviceError } = await admin.from("services").select("id,name,duration_minutes,active").eq("id", service_id).eq("business_id", business.id).eq("active", true).maybeSingle();
+    const { data: service, error: serviceError } = await admin.from("services").select("id,name,duration_minutes,price,active").eq("id", service_id).eq("business_id", business.id).eq("active", true).maybeSingle();
     if (serviceError || !service) return reply({ error: "Selected service is unavailable." }, 400);
     const { data: staff, error: staffError } = await admin.from("staff").select("id,display_name,active").eq("id", staff_id).eq("business_id", business.id).eq("active", true).maybeSingle();
     if (staffError || !staff) return reply({ error: "Selected team member is unavailable." }, 400);
