@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Redirecting · NEXORA</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080a12;color:#f4f6ff;font:15px/1.6 system-ui,sans-serif}.card{width:min(520px,calc(100% - 32px));padding:30px;border:1px solid #283247;border-radius:18px;background:#111827;text-align:center}.mark{font:700 12px ui-monospace,monospace;letter-spacing:.18em;color:#62e6d5}h1{font-size:26px;margin:12px 0 6px}p{color:#a3aec2}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#62e6d5;margin:0 3px;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.2}}a{color:#62e6d5}
+</style>
+</head>
+<body><main class="card">
+<div class="mark">NEXORA STUDIO</div>
+<h1 id="title">One moment…</h1>
+<p id="message">We are opening the page you requested<span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
+<p id="fallback" hidden><a href="/Mysite/">Return to NEXORA Studio</a></p>
+</main>
+<script>
+(function(){
+'use strict';
+var prefix='/Mysite/go/';
+var path=location.pathname;
+var title=document.getElementById('title'),message=document.getElementById('message'),fallback=document.getElementById('fallback');
+var products={
+ nexora:'https://giupe-lab.github.io/Mysite/',
+ orvex:'https://giupe-lab.github.io/Mysite/orvex/',
+ klyro:'https://giupe-lab.github.io/Mysite/klyro/',
+ docutide:'https://giupe-lab.github.io/Mysite/docutide/',
+ bookly:'https://giupe-lab.github.io/Mysite/bookly-product/',
+ 'orvex-demo':'https://giupe-lab.github.io/indexhtml/erp/demo.html',
+ 'klyro-demo':'https://giupe-lab.github.io/indexhtml/crm/demo.html',
+ 'bookly-demo':'https://giupe-lab.github.io/Mysite/bookly/',
+ 'docutide-demo':'https://docutide-pro.ethiodeploy.xyz/'
+};
+var media={
+ linkedin:'social',facebook:'social',instagram:'social',reddit:'social',x:'social',
+ youtube:'video',newsletter:'email',whatsapp:'messaging'
+};
+function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80);}
+if(path.indexOf(prefix)!==0){title.textContent='Page not found';message.textContent='The requested page does not exist.';fallback.hidden=false;return;}
+var parts=path.slice(prefix.length).split('/').filter(Boolean);
+var product=parts[0],source=parts[1],campaign=slug(parts[2]),content=slug(parts[3]||'');
+if(!products[product]||!media[source]||!campaign||parts.length>4){
+ title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
+}
+var target=new URL(products[product]);
+var consent=null;
+try{consent=localStorage.getItem('nx_analytics_consent_v1');}catch(e){}
+if(consent!=='denied'){
+ target.searchParams.set('utm_source',source);
+ target.searchParams.set('utm_medium',media[source]);
+ target.searchParams.set('utm_campaign',campaign);
+ if(content)target.searchParams.set('utm_content',content);
+}
+window.location.replace(target.toString());
+})();
+</script>
+</body></html>
