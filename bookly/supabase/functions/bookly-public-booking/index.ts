@@ -79,7 +79,8 @@ Deno.serve(async (req: Request) => {
     if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
 
     const paymentMode = business.payment_mode || "none";
-    if (paymentMode !== "none" && (!Deno.env.get("STRIPE_SECRET_KEY") || Number(service.price) <= 0)) return reply({ error: "Online payment is required but is not configured for this business. Please contact the business." }, 503);
+    const paymentBase = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\/+$/, "");
+    if (paymentMode !== "none" && (!Deno.env.get("STRIPE_SECRET_KEY") || Number(service.price) <= 0 || !paymentBase)) return reply({ error: "Online payment is not fully configured. The business must set its Stripe secret and public website base URL before accepting paid bookings." }, 503);
     const normalizedEmail = email.trim().toLowerCase();
     const { data: existingCustomer, error: customerLookupError } = await admin.from("customers").select("id").eq("business_id", business.id).eq("email", normalizedEmail).order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (customerLookupError) throw customerLookupError;
