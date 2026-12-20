@@ -77,6 +77,10 @@ From a terminal with the Supabase CLI installed and linked to the dedicated proj
 ```bash
 supabase functions deploy bookly-public-catalog --no-verify-jwt
 supabase functions deploy bookly-public-booking --no-verify-jwt
+supabase functions deploy bookly-customer-manage --no-verify-jwt
+supabase functions deploy bookly-payment-create --no-verify-jwt
+supabase functions deploy bookly-stripe-webhook --no-verify-jwt
+supabase functions deploy bookly-send-reminders --no-verify-jwt
 supabase functions deploy bookly-appointment-status-email
 ```
 
