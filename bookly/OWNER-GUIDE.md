@@ -12,7 +12,7 @@ Use Create account for the first owner account on a fresh installation. Use Forg
 
 The overview shows upcoming appointments, today's appointments, pending items, active services and the combined value of confirmed and completed bookings. This value is an appointment total, not a payment ledger or proof of money collected.
 
-Use the navigation to open the booking register, services, team members and business profile.
+Use the navigation to open the booking register, payments, services, team members and business profile.
 
 ## 3. Business profile
 
@@ -21,6 +21,19 @@ Set the business name, public booking slug, notification email, phone and timezo
 The notification email receives alerts for newly confirmed appointments. Keep it current and make sure the mailbox is monitored.
 
 The public booking slug is part of the customer-facing URL. Use lowercase letters, numbers and hyphens. Avoid changing it after sharing the booking link, because old links will no longer point to the same slug.
+
+Set Public website base URL to the full public folder URL that hosts BOOKLY, for example `https://example.com/bookly`. It is used in customer portal and payment return links.
+
+### Payments
+
+Choose one payment policy:
+- **No online payment:** available bookings are confirmed immediately.
+- **Require full payment:** customers pay the service price through Stripe Checkout before the appointment is confirmed.
+- **Require deposit:** customers pay the configured percentage before confirmation.
+
+The Payments tab lists Stripe-confirmed transactions. Stripe API keys and webhook signing secrets are configured in the Supabase project, never in the browser. Use Stripe test mode first. Refunds are handled manually in the Stripe Dashboard; BOOKLY does not automatically refund cancelled appointments.
+
+Set the customer change deadline in hours. For example, 24 means customers can reschedule or cancel online until 24 hours before the appointment. After that they must contact the business.
 
 ## 4. Services
 
@@ -80,15 +93,23 @@ Customers choose an active service, an active team member, a date and an availab
 
 Share the public URL only after checking services, staff and opening hours.
 
-## 11. Email notifications
+## 11. Customer self-service
 
-BOOKLY sends an appointment-confirmation email to the customer and a new confirmed-booking alert to the business notification email. The owner can later cancel the appointment; the customer then receives a cancellation email.
+After booking, customers receive a private link to view the appointment, reschedule to an available slot or cancel it within the business's change deadline. No customer account is required. The link is a private credential: do not forward it to anyone else. Customers can complete an outstanding payment from the same page.
+
+## 12. Email notifications
+
+BOOKLY sends booking and payment confirmation emails, business alerts, reschedule/cancellation notices and scheduled reminders. The automated reminder worker sends a 24-hour and a 2-hour email before confirmed appointments. Reminder delivery requires the Supabase Cron job to be configured.
 
 Email delivery requires the owner/operator to configure Resend and a verified sender domain in the Supabase project. Owner account verification and password recovery use Supabase Auth email settings instead.
 
 If an email is not delivered, first check the booking register to see whether the appointment was saved. Then check Resend and Supabase function logs. Email failure does not necessarily mean the booking itself failed.
 
-## 12. Recommended daily routine
+## 13. Payments and refunds
+
+The Payments tab records transactions confirmed by Stripe webhooks. A Checkout redirect alone does not mean payment succeeded; wait for the webhook-confirmed paid status. If a customer cancels after paying, review the transaction in Stripe and process any refund according to the business policy. BOOKLY does not initiate automatic refunds.
+
+## 14. Recommended daily routine
 
 1. Review today's and upcoming appointments.
 2. Keep services, prices, durations and staff status current.
@@ -98,6 +119,6 @@ If an email is not delivered, first check the booking register to see whether th
 6. Export customer or booking CSV files when needed and store them securely.
 7. Periodically review database backups and account access.
 
-## 13. Product limitations
+## 15. Product limitations
 
-The current release does not include online payments, SMS notifications, Google Calendar synchronization, recurring appointments or native mobile apps.
+The current release includes Stripe Checkout for one-time full payments or deposits, a customer self-service portal and scheduled email reminders. It does not include SMS/WhatsApp, two-way Google/Apple calendar synchronization, recurring appointments, automated refunds, waitlists or native mobile apps.
