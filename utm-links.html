@@ -15,18 +15,18 @@ main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.ey
 <body><main>
 <div class="eyebrow">NEXORA STUDIO · CAMPAIGN TOOLS</div>
 <h1>Generatore di link tracciati</h1>
-<p>Seleziona la destinazione e il canale. Il link generato include i parametri UTM letti da Google Analytics 4. Usa un link diverso per ogni canale.</p>
+<p>Seleziona la destinazione e il canale. Otterrai un link breve e pulito: il sistema applicherà i parametri di campagna dietro le quinte, mantenendo il tracciamento GA4.</p>
 <section class="panel">
 <div class="grid">
 <div class="field"><label for="destination">Pagina di destinazione</label><select id="destination">
-<option value="/Mysite/">NEXORA Studio — homepage</option>
-<option value="/Mysite/orvex/">ORVEX — pagina prodotto</option>
-<option value="/Mysite/klyro/">KLYRO — pagina prodotto</option>
-<option value="/Mysite/bookly-product/">BOOKLY PRO — pagina prodotto</option>
-<option value="https://giupe-lab.github.io/indexhtml/erp/demo.html">ORVEX — demo interattiva</option>
-<option value="https://giupe-lab.github.io/indexhtml/crm/demo.html">KLYRO — demo interattiva</option>
-<option value="/Mysite/bookly/">BOOKLY PRO — demo interattiva</option>
-<option value="https://docutide-pro.ethiodeploy.xyz/">DocuTide Pro — demo esterna</option>
+<option value="nexora">NEXORA Studio — homepage</option>
+<option value="orvex">ORVEX — pagina prodotto</option>
+<option value="klyro">KLYRO — pagina prodotto</option>
+<option value="bookly">BOOKLY PRO — pagina prodotto</option>
+<option value="orvex-demo">ORVEX — demo interattiva</option>
+<option value="klyro-demo">KLYRO — demo interattiva</option>
+<option value="bookly-demo">BOOKLY PRO — demo interattiva</option>
+<option value="docutide-demo">DocuTide Pro — demo esterna</option>
 </select></div>
 <div class="field"><label for="source">Canale / sorgente</label><select id="source">
 <option value="linkedin|social">LinkedIn</option><option value="facebook|social">Facebook</option><option value="instagram|social">Instagram</option><option value="reddit|social">Reddit</option><option value="x|social">X</option><option value="youtube|video">YouTube</option><option value="newsletter|email">Newsletter</option><option value="whatsapp|messaging">WhatsApp</option>
@@ -38,21 +38,21 @@ main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.ey
 <div class="actions"><button id="copy" type="button">Copia link</button><button id="open" class="secondary" type="button">Apri pagina</button></div>
 <div class="status" id="status" role="status"></div>
 </section>
-<p class="note">Nota: GA4 registra la sorgente solo se il visitatore consente i cookie analytics sul sito. Il link non identifica una persona e non prova che una visita sia un potenziale cliente. Questa pagina è esclusa dall'indicizzazione.</p>
+<p class="note">Nota: la sorgente viene registrata da GA4 solo dopo il consenso analytics del visitatore. Il link condiviso non mostra i parametri UTM. Questa pagina è esclusa dall'indicizzazione.</p>
 <p class="note"><a href="/Mysite/">← Torna a NEXORA Studio</a></p>
 </main>
 <script>
 (function(){
 const base='https://giupe-lab.github.io/Mysite';
 const destination=document.getElementById('destination'),source=document.getElementById('source'),campaign=document.getElementById('campaign'),content=document.getElementById('content'),result=document.getElementById('result'),status=document.getElementById('status');
+function slug(value,fallback){
+ return (value.trim()||fallback).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80)||fallback;
+}
 function build(){
  const parts=source.value.split('|');
- const url=new URL(destination.value,base);
- url.searchParams.set('utm_source',parts[0]);
- url.searchParams.set('utm_medium',parts[1]);
- url.searchParams.set('utm_campaign',(campaign.value.trim()||'nexora_traffic').toLowerCase().replace(/[^a-z0-9_-]+/g,'_'));
- if(content.value.trim())url.searchParams.set('utm_content',content.value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'_'));
- result.value=url.toString();
+ const camp=slug(campaign.value,'nexora_traffic');
+ const placement=content.value.trim()?'/'+slug(content.value,'post'):'';
+ result.value=base+'/go/'+destination.value+'/'+parts[0]+'/'+camp+placement+'/';
  status.textContent='';
 }
 [destination,source,campaign,content].forEach(el=>el.addEventListener('input',build));
