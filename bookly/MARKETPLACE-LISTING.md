@@ -20,7 +20,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Owner account registration, email/password sign-in and password recovery with Supabase Auth
 - Business profile, public booking slug and timezone settings
 - Service catalogue with price, duration and active/inactive status
-- Weekly business hours configuration
+- Weekly opening hours with team-specific overrides and closed-day exceptions
 - Owner booking dashboard and appointment register
 - Automatic confirmation of available bookings; owner can manage or cancel appointments
 - Public customer booking request form; customers book as guests without creating an account
