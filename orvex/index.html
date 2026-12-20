@@ -27,6 +27,17 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:#78859a;font:1
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:36px;padding-top:70px}.visual{max-width:650px;transform:none}.modules{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr;gap:28px}.trustgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wrap{width:min(var(--max),calc(100% - 30px))}.navlinks{gap:12px}.navlinks a:not(.nav-cta){display:none}.hero{padding:58px 0 55px;min-height:0}h1{font-size:46px}.lead{font-size:15px}.visual{padding:10px;border-radius:14px}.dash{grid-template-columns:76px 1fr;gap:8px}.sideitem{font-size:8px;padding:6px 3px}.stats{gap:4px}.stat{padding:7px 5px}.stat b{font-size:13px}.bars{height:70px}.modules,.faq{grid-template-columns:1fr}.module{min-height:0}.trustgrid{gap:13px}.trustitem{font-size:10px}.content{padding:65px 0!important}.finalbox{padding:30px 18px}.foot{font-size:9px}}
 </style>
+<style>
+#nx-consent{position:fixed;z-index:99999;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;padding:18px 20px;border:1px solid #8090a866;border-radius:14px;background:#101827;color:#f5f7fb;box-shadow:0 12px 42px #0008;font:14px/1.55 system-ui,sans-serif;display:none}
+#nx-consent strong{display:block;font-size:15px;margin-bottom:5px}
+#nx-consent p{margin:0 0 13px;color:#c5cfdd}
+#nx-consent .nx-actions{display:flex;gap:9px;flex-wrap:wrap}
+#nx-consent button,#nx-cookie-settings{border:1px solid #8a9ab5;border-radius:8px;padding:9px 13px;font:600 13px system-ui,sans-serif;cursor:pointer}
+#nx-consent .nx-yes{background:#dce8ff;color:#101827;border-color:#dce8ff}
+#nx-consent .nx-no{background:transparent;color:#fff}
+#nx-cookie-settings{position:fixed;z-index:9998;left:12px;bottom:12px;background:#101827;color:#fff;opacity:.82;font-size:11px;padding:6px 9px}
+@media(max-width:520px){#nx-consent{left:10px;right:10px;bottom:10px;padding:15px}#nx-consent .nx-actions button{flex:1}}
+</style>
 </head>
 <body>
 <header><div class="wrap nav"><a class="brand" href="https://giupe-lab.github.io/Mysite/">NEXORA<i>.</i></a><nav class="navlinks"><a href="#modules">Modules</a><a href="#workflow">How it works</a><a href="#faq">FAQ</a><a class="nav-cta" href="https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo" target="_blank" rel="noopener">Product page ↗</a></nav></div></header>
@@ -50,4 +61,67 @@ footer{border-top:1px solid var(--line);padding:24px 0 36px;color:#78859a;font:1
 <section class="wrap final"><div class="finalbox"><div class="eyebrow">EXPLORE ORVEX ERP</div><h2>Bring your business workflows<br>into one clearer view.</h2><p>Review the product details and see whether ORVEX is the right foundation for your next business management project.</p><div class="actions"><a class="btn primary" href="https://www.codester.com/items/78839/orvex-erp-enterprise-management-platform?ref=giuseppedattilo" target="_blank" rel="noopener">View product on Codester ↗</a><a class="btn secondary" href="mailto:nexoradigi.studio@gmail.com?subject=ORVEX%20ERP%20-%20Customization%20enquiry">Discuss customization ↗</a></div></div></section>
 </main>
 <footer class="wrap"><span>© 2026 NEXORA STUDIO</span><span>ORVEX ERP · BUSINESS MANAGEMENT PLATFORM</span><a href="https://giupe-lab.github.io/Mysite/">NEXORA STUDIO ↗</a></footer>
+<div id="nx-consent" role="dialog" aria-live="polite" aria-label="Privacy preferences">
+  <strong>Privacy preferences</strong>
+  <p>This site uses Google Analytics to measure visits and interactions only after your consent. You can reject analytics cookies and continue browsing.</p>
+  <div class="nx-actions"><button class="nx-yes" id="nx-accept">Accept analytics</button><button class="nx-no" id="nx-reject">Reject</button></div>
+</div>
+<button id="nx-cookie-settings" type="button">Cookie settings</button>
+<script>
+(function(){
+  'use strict';
+  var GA_ID='G-9B1MWQ3J8K';
+  var PRODUCT='orvex';
+  var IS_DEMO=false;
+  var KEY='nx_analytics_consent_v1';
+  var banner=document.getElementById('nx-consent');
+  var settings=document.getElementById('nx-cookie-settings');
+  var loaded=false;
+  function loadAnalytics(){
+    if(loaded)return;
+    loaded=true;
+    window.dataLayer=window.dataLayer||[];
+    window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};
+    window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('js',new Date());
+    window.gtag('config',GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+    var script=document.createElement('script');
+    script.async=true;
+    script.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(GA_ID);
+    script.onerror=function(){loaded=false;};
+    document.head.appendChild(script);
+    window.gtag('event','page_view',{page_title:document.title,page_location:location.href,page_path:location.pathname,product:PRODUCT,page_type:IS_DEMO?'demo':'landing'});
+    if(IS_DEMO){
+      window.gtag('event','demo_open',{product:PRODUCT,page_location:location.href,page_title:document.title});
+    }
+  }
+  function show(){banner.style.display='block';}
+  function hide(){banner.style.display='none';}
+  function choose(value){
+    try{localStorage.setItem(KEY,value);}catch(e){}
+    hide();
+    if(value==='granted')loadAnalytics();
+    else if(window.gtag){window.gtag('consent','update',{analytics_storage:'denied'});}
+  }
+  var saved=null;
+  try{saved=localStorage.getItem(KEY);}catch(e){}
+  if(saved==='granted')loadAnalytics();
+  else if(saved!=='denied')show();
+  document.getElementById('nx-accept').addEventListener('click',function(){choose('granted');});
+  document.getElementById('nx-reject').addEventListener('click',function(){choose('denied');});
+  settings.addEventListener('click',show);
+  document.addEventListener('click',function(event){
+    var link=event.target.closest&&event.target.closest('a[href]');
+    if(!link||!window.gtag)return;
+    var href=link.href||'';
+    if(/(^|\.)codester\.com\/items\//i.test(href)){
+      window.gtag('event','codester_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
+    }
+    if(/\/(crm|erp)\/demo\.html(?:[?#]|$)/i.test(href)){
+      window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
+    }
+  },true);
+})();
+</script>
+<!-- End Google Analytics 4 -->
 </body></html>
