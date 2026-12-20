@@ -2,9 +2,11 @@ import { serviceDb, getGoogleAccessToken } from "../_shared/google-calendar.ts";
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
- const expected=Deno.env.get("BOOKLY_CRON_SECRET")||"";
- if(!expected||req.headers.get("Authorization")!=="Bearer "+expected)return reply({error:"Unauthorized"},401);
- const db=serviceDb();let processed=0,failed=0;
+ const db=serviceDb();
+ const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+ const {data:authorized,error:authError}=await db.rpc("verify_cron_secret",{p_token:bearer});
+ if(authError||authorized!==true)return reply({error:"Unauthorized"},401);
+ let processed=0,failed=0;
  const {data:jobs,error}=await db.from("google_calendar_sync_queue").select("*").lte("next_attempt_at",new Date().toISOString()).order("created_at").limit(30);
  if(error)return reply({error:"Unable to read Google Calendar sync queue"},500);
  for(const job of jobs||[]){
