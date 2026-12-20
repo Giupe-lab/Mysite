@@ -44,6 +44,10 @@ For each open day, closing time must be later than opening time. The public book
 
 The business timezone controls local appointment times. Set it correctly before sharing the booking link.
 
+### Team-specific availability
+
+Under Team-specific availability, select a team member and enable Custom schedule for each weekday that differs from the business default. Enter that person's opening and closing times, or enable Closed to make that weekday unavailable for that person. If Custom schedule is not enabled for a weekday, the business opening hours apply. A team-specific schedule replaces (rather than extends) the business schedule for that weekday. Save the schedule before testing public availability.
+
 ## 7. Block time off
 
 Use Block time off to make a period unavailable, for example holidays, breaks or staff absence. Select a team member to block only that person's time, or leave the selection empty to block the period for the whole business.
