@@ -237,3 +237,14 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Deployed the updated `bookly-public-booking` Edge Function to the existing BOOKLY demo project (version 6; JWT verification remains disabled as required for public guest booking).
 - [x] Retrieved the deployed function after deployment and compared its complete `index.ts` source with GitHub main; the source matches byte-for-byte.
 - [ ] A new guest booking was not submitted after deployment in this pass. No customer/appointment test records were created.
+
+
+### Team-specific availability — 2026-12-20
+
+- [x] Added owner controls for custom weekly schedules per team member, including explicit closed-day overrides.
+- [x] Defined fallback behavior: when no team override exists for a weekday, business opening hours apply; when an override exists, it replaces business hours for that weekday.
+- [x] Updated the public catalogue to return active and inactive schedule rows so the customer booking page can distinguish a closed override from no override.
+- [x] Updated the customer slot calculation and server-side booking validation to use the same override/fallback rules.
+- [x] Parsed inline JavaScript in the admin and public booking pages after the schedule changes; no syntax errors.
+- [x] Deployed `bookly-public-catalog` version 5 and `bookly-public-booking` version 7 to the active demo project. Retrieved both deployed functions and confirmed their complete source matches GitHub main byte-for-byte.
+- [ ] A live browser booking test for a staff-specific closed day and custom time range remains outstanding.
