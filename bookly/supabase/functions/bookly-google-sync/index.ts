@@ -3,7 +3,7 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  const db=serviceDb();
- const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+ const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
  const {data:authorized,error:authError}=await db.rpc("verify_cron_secret",{p_token:bearer});
  if(authError||authorized!==true)return reply({error:"Unauthorized"},401);
  let processed=0,failed=0;
