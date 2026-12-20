@@ -100,11 +100,11 @@ Deno.serve(async (req: Request) => {
       if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
       throw appointmentError;
     }
-    const rawToken = makeCustomerToken();
+    let rawToken = makeCustomerToken();
     const { error: tokenError } = await admin.from("customer_manage_tokens").insert({ appointment_id: appointment.id, token_hash: await sha256(rawToken), expires_at: new Date(Date.now() + 365 * 86400000).toISOString() });
-    if (tokenError) throw tokenError;
+    if (tokenError) { console.error("Appointment saved but customer portal token could not be created", tokenError); rawToken = ""; }
     const base = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\/+$/, "");
-    const manageUrl = base ? base + "/customer.html?token=" + encodeURIComponent(rawToken) : "";
+    const manageUrl = base && rawToken ? base + "/customer.html?token=" + encodeURIComponent(rawToken) : "";
     const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "short" }).format(start);
     const safeBusiness = esc(business.name), safeCustomer = esc(full_name.trim()), safeService = esc(service.name), safeStaff = esc(staff.display_name), safeDate = esc(dateLabel);
     const paymentRequired = paymentMode !== "none";
@@ -115,7 +115,7 @@ Deno.serve(async (req: Request) => {
     const customerEmailSent = await sendEmail(email.trim().toLowerCase(), customerSubject, customerHtml);
     const businessEmailSent = business.email ? await sendEmail(business.email, (paymentRequired ? "Payment pending for new booking — " : "New appointment confirmed — ") + business.name,
       "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230\"><h2>" + (paymentRequired ? "New booking awaiting payment" : "New appointment confirmed") + "</h2><p><b>Customer:</b> " + safeCustomer + "<br><b>Email:</b> " + esc(email) + "<br><b>Phone:</b> " + esc(phone || "Not provided") + "<br><b>Service:</b> " + safeService + "<br><b>Team member:</b> " + safeStaff + "<br><b>Date and time:</b> " + safeDate + "<br><b>Notes:</b> " + esc(customer_note || "None") + "</p></div>") : false;
-    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, payment_required: paymentRequired, payment_mode: paymentMode, customer_token: rawToken, customer_manage_url: manageUrl, notifications: { customer: customerEmailSent, business: businessEmailSent } });
+    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, payment_required: paymentRequired, payment_mode: paymentMode, customer_token: rawToken || null, customer_manage_url: manageUrl, notifications: { customer: customerEmailSent, business: businessEmailSent } });
   } catch (error) {
     console.error("public-booking error", error);
     return reply({ error: "Unable to complete the booking right now. Please try again." }, 500);
