@@ -1,4 +1,4 @@
--- BOOKLY PRO 0.5.0-rc1 — dedicated Supabase schema
+-- BOOKLY PRO 0.6.0-rc1 — base Supabase schema (apply the 0.6.0 migration after this file)
 -- Run only in a NEW, dedicated Supabase project. Never run in a project shared with other apps.
 create extension if not exists pgcrypto;
 create schema if not exists extensions;
