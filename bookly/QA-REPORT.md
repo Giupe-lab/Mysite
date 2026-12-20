@@ -301,3 +301,21 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Browser JavaScript syntax validation passed for admin, booking, customer portal, demo and product landing pages.
 - [x] Source archive created successfully; the downloaded archive is independently integrity-tested before delivery.
 - [ ] Dedicated Supabase migration, Stripe test checkout/webhook, Resend reminders and real customer portal transactions remain buyer-environment go-live tests, not source-build failures.
+
+
+## Google Calendar integration — 2026-12-20 (0.7.0-rc1 source implementation)
+
+- [x] Added the 0.7.0 database migration for per-business Google connection metadata, encrypted-token storage fields, OAuth state and appointment sync queue.
+- [x] Added server-side OAuth start/callback/status/disconnect flow. OAuth state is random, single-use, time-limited and bound to the signed-in owner/business.
+- [x] Refresh tokens are encrypted with AES-GCM using the installation-specific `GOOGLE_TOKEN_ENCRYPTION_KEY`; no Google token or client secret is exposed to browser code.
+- [x] Added a scheduled queue worker to create/update/delete BOOKLY-owned Google Calendar events for confirmed/cancelled appointments, with retries.
+- [x] Added Google FreeBusy checks to the public catalogue and repeated the check server-side when a customer submits a booking.
+- [x] Added owner Settings controls to connect/reconnect and disconnect Google Calendar.
+- [x] Updated README, installation guide, owner guide and marketplace listing for the 0.7.0 candidate.
+- [ ] Google Cloud OAuth consent, real OAuth callback, refresh-token renewal/revocation, Calendar event writes/deletes, FreeBusy behavior, timezone edge cases and scheduled worker have **not** been exercised against a real Google account.
+- [ ] Supabase 0.7.0 migration has **not** been applied to any database. The shared `Trading Journal` project was not accessed or changed.
+- [ ] Google OAuth credentials and the token encryption key have not been created or stored for any installation. The buyer/operator must configure them as documented.
+- [ ] A GitHub Actions release run initially detected one implicit TypeScript `any` in the new server-side busy-time validation. The type annotation was corrected in commit `f3da07cd3d5d683dd2a53cf09f5c6768349e2f7b`; a successful rerun has not yet been observed.
+- [ ] The downloadable source ZIP must be regenerated from the latest GitHub `main` source before marketplace upload.
+
+**Release decision:** Google Calendar is now implemented in source as an optional 0.7.0 release-candidate integration, but it is not deployed or end-to-end certified. Do not describe Google Calendar as operational on the live demo or as tested with real Google credentials. BOOKLY PRO remains a release candidate pending Deno/type-check confirmation, clean-install migration testing, OAuth/Calendar integration tests, the Stripe/email buyer-installation checks and a regenerated archive.
