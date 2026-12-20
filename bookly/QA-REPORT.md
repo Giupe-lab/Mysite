@@ -248,3 +248,39 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Parsed inline JavaScript in the admin and public booking pages after the schedule changes; no syntax errors.
 - [x] Deployed `bookly-public-catalog` version 5 and `bookly-public-booking` version 7 to the active demo project. Retrieved both deployed functions and confirmed their complete source matches GitHub main byte-for-byte.
 - [ ] A live browser booking test for a staff-specific closed day and custom time range remains outstanding.
+
+
+## BOOKLY PRO 0.6.0-rc1 — payments, reminders and customer self-service (2026-12-20)
+
+### Implemented in source
+- [x] Added the 0.6.0 database migration for payment records, Stripe webhook idempotency, high-entropy customer management tokens, notification outbox, payment policy and cancellation deadline.
+- [x] Added Stripe Checkout session creation for full payment or configurable deposit; card data remains on Stripe-hosted Checkout and is not stored by BOOKLY.
+- [x] Added signed Stripe webhook verification (timestamp tolerance and HMAC-SHA256), amount/currency matching, payment ledger updates and appointment confirmation only after payment is confirmed.
+- [x] Added a token-protected customer portal to view appointment details, pay outstanding reservations, reschedule to validated available times or cancel within the business change deadline.
+- [x] Added 24-hour and 2-hour reminder queue entries on appointment confirmation; reminders are cancelled on cancellation and recalculated on rescheduling.
+- [x] Added a scheduled reminder worker with a separate cron secret, concurrent claim protection, stale-claim recovery and up to five retries.
+- [x] Added Vault-backed pg_cron/pg_net scheduling SQL and buyer setup instructions.
+- [x] Added owner payment policy settings, customer change deadline, public URL setting and Stripe payment ledger in the workspace.
+- [x] Updated the booking flow to route payment-required appointments through Stripe Checkout and expose the customer portal after successful no-payment bookings.
+- [x] Updated the product landing page, marketplace copy, README, installation, owner and email guides.
+- [x] Added Deno type-check and inline browser-script syntax validation to the GitHub Actions release build.
+
+### Security and operational decisions
+- [x] Customer management links use random 256-bit tokens; only SHA-256 hashes are stored.
+- [x] Stripe webhook signature and timestamp are verified before processing; duplicate event IDs are stored and ignored.
+- [x] Stripe session amount and currency are compared with the stored payment before confirming the appointment.
+- [x] Payment cancellation does not silently refund a customer; owners must review refunds in Stripe. A payment received after cancellation triggers a business alert.
+- [x] The existing connected Supabase project is named Trading Journal and contains unrelated application data. No 0.6.0 migration was applied, no Stripe/Resend/cron secrets were added, and no new BOOKLY functions were deployed there. The shared demo remains on its previous backend until a dedicated BOOKLY project is prepared.
+- [x] Existing demo workspace is backward-compatible: the Payments tab explains that migration is required, and payment settings stay disabled when the 0.6.0 table is absent.
+
+### Validation status
+- [x] Inline browser JavaScript parsed successfully for admin.html, booking.html and customer.html after the latest UI changes.
+- [x] Public booking page now displays the configured full-payment/deposit policy and redirects payment-required bookings to Checkout.
+- [x] Build pipeline was extended to type-check every Edge Function with Deno and validate inline JavaScript before packaging.
+- [ ] The first Deno CI run found a strict TypeScript optional-value issue in customer rescheduling; it was corrected in commit `7f552a8a3988f01a7be33af01199a39302aad4ce`. The follow-up CI run is pending and must pass before ZIP release.
+- [ ] Stripe test-mode payment and webhook round-trip have not been run: no Stripe credentials or dedicated BOOKLY project were provisioned.
+- [ ] Customer portal live view/reschedule/cancel has not been run against the 0.6.0 database migration.
+- [ ] Resend 24-hour/2-hour reminder delivery and the scheduled Cron worker have not been activated; no buyer email or cron secrets were added.
+- [ ] Production live payments, real refunds and provider compliance settings must be validated by the buyer on their own Stripe account.
+
+**Release decision:** BOOKLY PRO 0.6.0-rc1 now contains the complete source workflows for Stripe full/deposit payments, customer self-service and scheduled email reminders. It is not yet a production-activated installation or certified release. Apply the migration and configure providers only on a dedicated BOOKLY Supabase project, then complete the live Stripe, portal and reminder tests before accepting real customer bookings.
