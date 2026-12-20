@@ -12,9 +12,18 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
   const secret=Deno.env.get("STRIPE_WEBHOOK_SECRET")||"",sig=req.headers.get("stripe-signature")||"",raw=await req.text();if(!secret||!await verify(raw,sig,secret))return reply({error:"Invalid webhook signature"},400);
-  const event=JSON.parse(raw),supported=["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","checkout.session.expired"];if(!supported.includes(event.type))return reply({received:true,ignored:true});
+  const event=JSON.parse(raw),supported=["checkout.session.completed","checkout.session.async_payment_succeeded","checkout.session.async_payment_failed","checkout.session.expired","charge.refunded"];if(!supported.includes(event.type))return reply({received:true,ignored:true});
   const url=Deno.env.get("SUPABASE_URL")||"",key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"";if(!url||!key)throw new Error("Supabase server credentials missing");
   const db=createClient(url,key,{db:{schema:"bookly_pro"},auth:{persistSession:false,autoRefreshToken:false}});
+  if(event.type==="charge.refunded"){
+    const charge=event.data.object,pi=typeof charge.payment_intent==="string"?charge.payment_intent:null;if(!pi)return reply({received:true,ignored:true});
+    const {data:alreadyRefund,error:refundLookupError}=await db.from("stripe_webhook_events").select("id").eq("id",event.id).maybeSingle();if(refundLookupError)throw refundLookupError;if(alreadyRefund)return reply({received:true,duplicate:true});
+    const {data:payment,error:paymentLookupError}=await db.from("payments").select("id").eq("stripe_payment_intent_id",pi).maybeSingle();if(paymentLookupError)throw paymentLookupError;if(!payment)return reply({received:true,ignored:true});
+    const refundStatus=Number(charge.amount_refunded)>=Number(charge.amount)?"refunded":"partially_refunded";
+    const {error:updateError}=await db.from("payments").update({status:refundStatus,updated_at:new Date().toISOString()}).eq("id",payment.id);if(updateError)throw updateError;
+    const {error:eventError}=await db.from("stripe_webhook_events").insert({id:event.id,event_type:event.type});if(eventError?.code==="23505")return reply({received:true,duplicate:true});if(eventError)throw eventError;
+    return reply({received:true,refund_status:refundStatus});
+  }
   const session=event.data.object,meta=session.metadata||{},paymentId=meta.payment_id,appointmentId=meta.appointment_id;if(!paymentId||!appointmentId)return reply({received:true,ignored:true});
   const {data:p,error:pe}=await db.from("payments").select("id,appointment_id,business_id,status,amount_cents,currency").eq("id",paymentId).eq("appointment_id",appointmentId).maybeSingle();if(pe||!p)return reply({received:true,ignored:true});
   if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"){
