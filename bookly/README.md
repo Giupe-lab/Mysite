@@ -3,7 +3,7 @@
 BOOKLY PRO is a responsive, self-hosted appointment booking application for independent professionals and small businesses.
 
 ## Release status
-- Candidate: 0.4.0-rc10
+- Candidate: 0.5.0-rc1
 - The public catalogue and browser rendering have been verified against the connected demo; database overlap protection and owner-scope RLS checks pass. A live guest booking and customer confirmation email were user-tested on 2026-12-15. Clean-install authentication and production email delivery to arbitrary recipients still require buyer-side validation. See `QA-REPORT.md`.
 - The distributable ZIP excludes the live `config.js` and includes the database schema, all three production Edge Functions, configuration template and setup documentation.
 - Candidate validation includes owner-vs-other-user RLS impersonation, a transactional scratch-schema installation test, inline script syntax checks and escaping of API-provided names in booking selectors.
