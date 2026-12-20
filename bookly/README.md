@@ -3,9 +3,9 @@
 BOOKLY PRO is a responsive, self-hosted appointment booking application for independent professionals and small businesses.
 
 ## Release status
-- Candidate: 0.7.1-rc1
-- The 0.7.1 source adds Google Calendar OAuth, queued appointment-event synchronization and external busy-time checks alongside Stripe Checkout, customer self-service and scheduled email reminders. The public demo is connected to the isolated `bookly_pro` schema inside the existing ORVEX ERP Supabase project; no ORVEX ERP tables were changed, and all BOOKLY business tables are empty. Trading Journal remains untouched. Buyers must install into their own dedicated Supabase project. Google OAuth and real Calendar operations still require the buyer's Google Cloud credentials and end-to-end testing. See `QA-REPORT.md`.
-- The distributable ZIP excludes the live `config.js` and includes the base schema, 0.6.0/0.7.0/0.7.1 migrations, Vault-backed scheduling SQL, nine production Edge Functions, customer portal, configuration template and setup documentation.
+- Candidate: 0.7.2-rc1
+- The 0.7.2 source adds Google Calendar OAuth, queued appointment-event synchronization and external busy-time checks alongside Stripe Checkout, customer self-service and scheduled email reminders. The public demo is connected to the isolated `bookly_pro` schema inside the existing ORVEX ERP Supabase project; no ORVEX ERP tables were changed, and all BOOKLY business tables are empty. Trading Journal remains untouched. Buyers must install into their own dedicated Supabase project. Google OAuth and real Calendar operations still require the buyer's Google Cloud credentials and end-to-end testing. See `QA-REPORT.md`.
+- The distributable ZIP excludes the live `config.js` and includes the base schema, 0.6.0/0.7.0/0.7.1/0.7.2 migrations, Vault-backed scheduling SQL, nine production Edge Functions, customer portal, configuration template and setup documentation.
 - Candidate validation includes prior owner-vs-other-user RLS checks, source-level syntax checks and deployment configuration review. Google OAuth and real Calendar API event operations still require Google Cloud credentials; Stripe live-mode and production email delivery require the buyer's provider credentials.
 - This is still a release candidate, not yet an approved commercial release; see the remaining release gates.
 - Buyer-facing installation, owner and email guides are included in this package. The live guest booking and customer test-email path passed on 2026-12-15; clean-install Auth checks, genuine marketplace screenshots and production sender-domain setup remain outstanding. Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
@@ -16,7 +16,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - `EMAIL-SETUP.md` — Supabase Auth email and Resend production configuration.
 - `QA-REPORT.md` — verification history and known release limitations.
 - `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.
-- `CHANGELOG-0.7.0.md` and `CHANGELOG-0.7.1.md` — release notes and buyer setup requirements.
+- `CHANGELOG-0.7.0.md`, `CHANGELOG-0.7.1.md` and `CHANGELOG-0.7.2.md` — release notes and buyer setup requirements.
 
 ## Live preview
 - Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
@@ -85,7 +85,7 @@ Google Calendar is optional and requires a Google Cloud project controlled by th
 1. Enable the Google Calendar API and configure the OAuth consent screen.
 2. Create a Web OAuth client and add `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-google-calendar` as its authorized redirect URI.
 3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a unique base64-encoded 32-byte `GOOGLE_TOKEN_ENCRYPTION_KEY` to Supabase Edge Function Secrets. Set `BOOKLY_PUBLIC_URL` to the public base URL including the `bookly` folder for production hosting.
-4. Apply migrations 0.7.0 and 0.7.1, deploy both Google functions and run `database/scheduling.sql` once after replacing the project URL and publishable key. The scheduling SQL generates the cron bearer token in Vault; no cron secret is required in Edge Function Secrets.
+4. Apply migrations 0.7.0, 0.7.1 and 0.7.2, deploy both Google functions and run `database/scheduling.sql` once after replacing the project URL and publishable key. The scheduling SQL generates the cron bearer token in Vault; no cron secret is required in Edge Function Secrets.
 5. In BOOKLY Settings → Google Calendar, select Connect Google Calendar and authorize the primary calendar.
 
 ## Edge Function deployment
@@ -142,6 +142,7 @@ Before accepting real bookings, configure Auth email delivery, enable leaked-pas
 - `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper
 - `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema
 - `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — Vault-backed worker authentication
+- `database/migrations/2026-12-20-bookly-0.7.2-google-token-privacy.sql` — prevent browser access to encrypted Google OAuth tokens
 - `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — restricted Vault-backed worker authentication
 - `CHANGELOG-0.7.0.md` — version notes and release status
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
