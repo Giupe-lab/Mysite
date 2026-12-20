@@ -16,7 +16,7 @@ Deno.serve(async(req:Request)=>{
     if(session.payment_status!=="paid"&&event.type==="checkout.session.completed")return reply({received:true,awaitingPayment:true});
     if(Number(session.amount_total)!==Number(p.amount_cents)||String(session.currency).toLowerCase()!==String(p.currency).toLowerCase())return reply({error:"Payment amount mismatch"},400);
   }
-  const {error:ie}=await db.from("stripe_webhook_events").insert({id:event.id,event_type:event.type});if(ie?.code==="23505")return reply({received:true,duplicate:true});if(ie)throw ie;
+  const {data:already,error:alreadyError}=await db.from("stripe_webhook_events").select("id").eq("id",event.id).maybeSingle();if(alreadyError)throw alreadyError;if(already)return reply({received:true,duplicate:true});
   if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"){
     await db.from("payments").update({status:"paid",stripe_checkout_session_id:session.id,stripe_payment_intent_id:typeof session.payment_intent==="string"?session.payment_intent:null,paid_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",p.id);
     await db.from("appointments").update({status:"confirmed"}).eq("id",appointmentId).eq("status","pending_payment");
@@ -24,6 +24,7 @@ Deno.serve(async(req:Request)=>{
     await db.from("payments").update({status:event.type.endsWith("expired")?"expired":"failed",updated_at:new Date().toISOString()}).eq("id",p.id).eq("status","pending");
     await db.from("appointments").update({status:"cancelled"}).eq("id",appointmentId).eq("status","pending_payment");
   }
+  const {error:ie}=await db.from("stripe_webhook_events").insert({id:event.id,event_type:event.type});if(ie?.code==="23505")return reply({received:true,duplicate:true});if(ie)throw ie;
   return reply({received:true});
  }catch(e){console.error("stripe webhook error",e);return reply({error:"Webhook processing failed"},500)}
 });
