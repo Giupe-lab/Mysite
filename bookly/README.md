@@ -21,8 +21,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 ## Live preview
 - Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
 - Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
-- Public booking demo (sample data): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=bookly-pro-demo
-- Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
+- Public booking page template (requires a configured business slug): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
 
 The interactive preview includes browser-only sample records. The owner workspace and public booking demo are connected to the existing ORVEX ERP Supabase project through the isolated `bookly_pro` schema; that schema currently contains no business or customer records. This is a shared development/demo backend, not a production customer environment. Buyers must install into their own dedicated Supabase project.
 
