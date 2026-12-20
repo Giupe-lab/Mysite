@@ -35,6 +35,17 @@ The Payments tab lists Stripe-confirmed transactions. Stripe API keys and webhoo
 
 Set the customer change deadline in hours. For example, 24 means customers can reschedule or cancel online until 24 hours before the appointment. After that they must contact the business.
 
+### Google Calendar
+
+Open Settings → Google Calendar and choose **Connect Google Calendar**. Authorize the Google account that owns the business calendar. BOOKLY currently connects the account's primary calendar.
+
+- Confirmed appointments are added to Google Calendar; changes to the appointment time update the event.
+- Cancelling an appointment, or changing it out of Confirmed status, removes the BOOKLY-created event.
+- Existing Google Calendar busy periods are excluded from public availability and checked again when the customer submits a booking.
+- Google Calendar edits do not change the BOOKLY appointment record. BOOKLY remains the source of truth.
+- Event titles contain the service name; customer names and contact details are not copied into Google Calendar.
+- If the connection expires or is revoked, reconnect it from Settings. The installer must configure Google OAuth credentials and the scheduled sync worker first.
+
 ## 4. Services
 
 For each service, enter its name, price, duration in minutes and optional description.
@@ -121,4 +132,4 @@ The Payments tab records transactions confirmed by Stripe webhooks. A Checkout r
 
 ## 15. Product limitations
 
-The current release includes Stripe Checkout for one-time full payments or deposits, a customer self-service portal and scheduled email reminders. It does not include SMS/WhatsApp, two-way Google/Apple calendar synchronization, recurring appointments, automated refunds, waitlists or native mobile apps.
+The current candidate includes Google Calendar event synchronization and external busy-time checks, Stripe Checkout for one-time full payments or deposits, a customer self-service portal and scheduled email reminders. It does not import Google event edits into BOOKLY appointments, sync Apple Calendar, or include SMS/WhatsApp, recurring appointments, automated refunds, waitlists or native mobile apps.
