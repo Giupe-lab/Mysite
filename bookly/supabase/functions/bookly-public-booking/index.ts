@@ -78,6 +78,8 @@ Deno.serve(async (req: Request) => {
     if (conflictError) throw conflictError;
     if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
 
+    const paymentMode = business.payment_mode || "none";
+    if (paymentMode !== "none" && (!Deno.env.get("STRIPE_SECRET_KEY") || Number(service.price) <= 0)) return reply({ error: "Online payment is required but is not configured for this business. Please contact the business." }, 503);
     const normalizedEmail = email.trim().toLowerCase();
     const { data: existingCustomer, error: customerLookupError } = await admin.from("customers").select("id").eq("business_id", business.id).eq("email", normalizedEmail).order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (customerLookupError) throw customerLookupError;
@@ -92,8 +94,6 @@ Deno.serve(async (req: Request) => {
       customerId = customer.id;
       createdCustomer = true;
     }
-    const paymentMode = business.payment_mode || "none";
-    if (paymentMode !== "none" && (!Deno.env.get("STRIPE_SECRET_KEY") || Number(service.price) <= 0)) return reply({ error: "Online payment is required but is not configured for this business. Please contact the business." }, 503);
     const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customerId, starts_at: start.toISOString(), ends_at: end.toISOString(), status: paymentMode === "none" ? "confirmed" : "pending_payment", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
     if (appointmentError) {
       if (createdCustomer) await admin.from("customers").delete().eq("id", customerId).eq("business_id", business.id);
