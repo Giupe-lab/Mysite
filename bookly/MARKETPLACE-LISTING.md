@@ -6,8 +6,7 @@ Product type: Original web application source code
 Release candidate: 0.7.1-rc1
 Demo: https://giupe-lab.github.io/Mysite/bookly/
 Owner workspace preview: https://giupe-lab.github.io/Mysite/bookly/admin.html
-Public booking demo (sample data): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=bookly-pro-demo
-Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
+Public booking page template (requires a configured business slug): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
 
 ## Short description (Codester — max 130 characters)
 Appointment booking web app with business dashboard, service management, weekly hours and secure Supabase backend.
