@@ -39,8 +39,19 @@ var media={
 function slug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80);}
 if(path.indexOf(prefix)!==0){title.textContent='Page not found';message.textContent='The requested page does not exist.';fallback.hidden=false;return;}
 var parts=path.slice(prefix.length).split('/').filter(Boolean);
-var product=parts[0],source=parts[1],campaign=slug(parts[2]),content=slug(parts[3]||'');
-if(!products[product]||!media[source]||!campaign||parts.length>4){
+if(parts.length!==1){
+ title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
+}
+var product,source,campaign,content;
+try{
+ var token=parts[0].replace(/-/g,'+').replace(/_/g,'/');
+ token+='='.repeat((4-token.length%4)%4);
+ var decoded=atob(token).split('|');
+ product=decoded[0];source=decoded[1];campaign=slug(decoded[2]);content=slug(decoded[3]||'');
+}catch(e){
+ title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
+}
+if(!products[product]||!media[source]||!campaign||decoded.length!==4){
  title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
 }
 var target=new URL(products[product]);
