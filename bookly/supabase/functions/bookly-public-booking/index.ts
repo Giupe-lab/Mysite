@@ -22,6 +22,7 @@ async function sha256(value: string) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+function makeCustomerToken(){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"")}
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -49,7 +50,7 @@ Deno.serve(async (req: Request) => {
     const { error: logError } = await admin.from("public_booking_attempts").insert({ ip_hash: ipHash });
     if (logError) throw logError;
 
-    const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name,email").eq("slug", slug).maybeSingle();
+    const { data: business, error: businessError } = await admin.from("businesses").select("id,timezone,name,email,payment_mode,deposit_percent,currency,public_base_url").eq("slug", slug).maybeSingle();
     if (businessError || !business) return reply({ error: "Business not found." }, 404);
     const { data: service, error: serviceError } = await admin.from("services").select("id,name,duration_minutes,active").eq("id", service_id).eq("business_id", business.id).eq("active", true).maybeSingle();
     if (serviceError || !service) return reply({ error: "Selected service is unavailable." }, 400);
@@ -91,19 +92,30 @@ Deno.serve(async (req: Request) => {
       customerId = customer.id;
       createdCustomer = true;
     }
-    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customerId, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "confirmed", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
+    const paymentMode = business.payment_mode || "none";
+    if (paymentMode !== "none" && (!Deno.env.get("STRIPE_SECRET_KEY") || Number(service.price) <= 0)) return reply({ error: "Online payment is required but is not configured for this business. Please contact the business." }, 503);
+    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customerId, starts_at: start.toISOString(), ends_at: end.toISOString(), status: paymentMode === "none" ? "confirmed" : "pending_payment", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
     if (appointmentError) {
       if (createdCustomer) await admin.from("customers").delete().eq("id", customerId).eq("business_id", business.id);
       if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
       throw appointmentError;
     }
+    const rawToken = makeCustomerToken();
+    const { error: tokenError } = await admin.from("customer_manage_tokens").insert({ appointment_id: appointment.id, token_hash: await sha256(rawToken), expires_at: new Date(Date.now() + 365 * 86400000).toISOString() });
+    if (tokenError) throw tokenError;
+    const base = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\\/+$/, "");
+    const manageUrl = base ? base + "/customer.html?token=" + encodeURIComponent(rawToken) : "";
     const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "short" }).format(start);
     const safeBusiness = esc(business.name), safeCustomer = esc(full_name.trim()), safeService = esc(service.name), safeStaff = esc(staff.display_name), safeDate = esc(dateLabel);
-    const customerEmailSent = await sendEmail(email.trim().toLowerCase(), `Appointment confirmed — ${business.name}`,
-      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>Your appointment is confirmed</h2><p>Hello ${safeCustomer},</p><p>Your appointment with <b>${safeBusiness}</b> has been automatically confirmed because the selected time was available.</p><p><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}</p><p>We look forward to seeing you.</p></div>`);
-    const businessEmailSent = business.email ? await sendEmail(business.email, `New appointment confirmed — ${business.name}`,
-      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230"><h2>New appointment confirmed</h2><p>A customer has booked an available time slot. The appointment is confirmed in BOOKLY PRO.</p><p><b>Customer:</b> ${safeCustomer}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone || "Not provided")}<br><b>Service:</b> ${safeService}<br><b>Team member:</b> ${safeStaff}<br><b>Date and time:</b> ${safeDate}<br><b>Notes:</b> ${esc(customer_note || "None")}</p><p>Open your BOOKLY PRO dashboard to view or manage this confirmed appointment.</p></div>`) : false;
-    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, notifications: { customer: customerEmailSent, business: businessEmailSent } });
+    const paymentRequired = paymentMode !== "none";
+    const customerSubject = paymentRequired ? "Complete your booking — " + business.name : "Appointment confirmed — " + business.name;
+    const customerHtml = paymentRequired
+      ? "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230\"><h2>Your appointment is reserved</h2><p>Hello " + safeCustomer + ",</p><p>Your selected time with <b>" + safeBusiness + "</b> is temporarily reserved. Complete the secure payment to confirm it.</p><p><b>Service:</b> " + safeService + "<br><b>Team member:</b> " + safeStaff + "<br><b>Date and time:</b> " + safeDate + "</p>" + (manageUrl ? "<p><a href=\"" + esc(manageUrl) + "\">View your booking and payment status</a></p>" : "") + "</div>"
+      : "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230\"><h2>Your appointment is confirmed</h2><p>Hello " + safeCustomer + ",</p><p>Your appointment with <b>" + safeBusiness + "</b> is confirmed.</p><p><b>Service:</b> " + safeService + "<br><b>Team member:</b> " + safeStaff + "<br><b>Date and time:</b> " + safeDate + "</p>" + (manageUrl ? "<p><a href=\"" + esc(manageUrl) + "\">View, reschedule or cancel your appointment</a></p>" : "") + "</div>";
+    const customerEmailSent = await sendEmail(email.trim().toLowerCase(), customerSubject, customerHtml);
+    const businessEmailSent = business.email ? await sendEmail(business.email, (paymentRequired ? "Payment pending for new booking — " : "New appointment confirmed — ") + business.name,
+      "<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#182230\"><h2>" + (paymentRequired ? "New booking awaiting payment" : "New appointment confirmed") + "</h2><p><b>Customer:</b> " + safeCustomer + "<br><b>Email:</b> " + esc(email) + "<br><b>Phone:</b> " + esc(phone || "Not provided") + "<br><b>Service:</b> " + safeService + "<br><b>Team member:</b> " + safeStaff + "<br><b>Date and time:</b> " + safeDate + "<br><b>Notes:</b> " + esc(customer_note || "None") + "</p></div>") : false;
+    return reply({ ok: true, appointment, business: business.name, service: service.name, staff: staff.display_name, payment_required: paymentRequired, payment_mode: paymentMode, customer_token: rawToken, customer_manage_url: manageUrl, notifications: { customer: customerEmailSent, business: businessEmailSent } });
   } catch (error) {
     console.error("public-booking error", error);
     return reply({ error: "Unable to complete the booking right now. Please try again." }, 500);
