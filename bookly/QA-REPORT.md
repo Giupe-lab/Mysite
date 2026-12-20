@@ -291,4 +291,4 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Deno type-check succeeded for all seven Supabase Edge Functions.
 - [x] Inline browser JavaScript validation succeeded for admin.html, booking.html, customer.html, index.html and the product landing page.
 - [x] GitHub Actions release packaging completed successfully for the 0.6.0 source set; the build artifact is retained in Actions for 14 days.
-- [x] Final source and documentation snapshot packaged successfully in GitHub Actions run `50665690850` (run 178); archive integrity test passed. SHA-256 of the distributable ZIP: `f4b254fbd1fe8789bda64e9c3ce726704f408bf1f424d407548cdc534a5e81d6`.
+- [x] Final source and documentation snapshot, including the customer portal concurrency guard and complete package file map, packaged successfully in GitHub Actions run `50665844278` (run 182); archive integrity test passed. The final handoff includes the verified ZIP checksum.
