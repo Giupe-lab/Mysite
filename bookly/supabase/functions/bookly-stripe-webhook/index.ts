@@ -2,6 +2,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json"}});
 const equal=(a:string,b:string)=>{if(a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0};
 const hex=(b:ArrayBuffer)=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const esc=(v:string)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]!));
+const hash=async(v:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+const token=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")};
+async function sendEmail(to:string,subject:string,html:string){const api=Deno.env.get("RESEND_API_KEY"),from=Deno.env.get("BOOKLY_EMAIL_FROM");if(!api||!from||!to)return false;const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+api,"Content-Type":"application/json"},body:JSON.stringify({from,to:[to],subject,html})});return r.ok}
+
 async function verify(raw:string,header:string,secret:string){const parts=header.split(",").map(x=>x.trim()),ts=parts.find(x=>x.startsWith("t="))?.slice(2),signatures=parts.filter(x=>x.startsWith("v1=")).map(x=>x.slice(3));if(!ts||!signatures.length||Math.abs(Date.now()/1000-Number(ts))>300)return false;const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const digest=hex(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(ts+"."+raw)));return signatures.some(s=>equal(s,digest))}
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
@@ -18,8 +23,23 @@ Deno.serve(async(req:Request)=>{
   }
   const {data:already,error:alreadyError}=await db.from("stripe_webhook_events").select("id").eq("id",event.id).maybeSingle();if(alreadyError)throw alreadyError;if(already)return reply({received:true,duplicate:true});
   if(event.type==="checkout.session.completed"||event.type==="checkout.session.async_payment_succeeded"){
-    await db.from("payments").update({status:"paid",stripe_checkout_session_id:session.id,stripe_payment_intent_id:typeof session.payment_intent==="string"?session.payment_intent:null,paid_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",p.id);
-    await db.from("appointments").update({status:"confirmed"}).eq("id",appointmentId).eq("status","pending_payment");
+    const {error:paymentUpdateError}=await db.from("payments").update({status:"paid",stripe_checkout_session_id:session.id,stripe_payment_intent_id:typeof session.payment_intent==="string"?session.payment_intent:null,paid_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",p.id);if(paymentUpdateError)throw paymentUpdateError;
+    const {data:confirmed,error:confirmError}=await db.from("appointments").update({status:"confirmed"}).eq("id",appointmentId).eq("status","pending_payment").select("id,business_id,customer_id,service_id,staff_id,starts_at").maybeSingle();if(confirmError)throw confirmError;
+    if(confirmed){
+      const [{data:b},{data:c},{data:s},{data:st}]=await Promise.all([db.from("businesses").select("name,timezone,public_base_url,email").eq("id",p.business_id).single(),db.from("customers").select("full_name,email").eq("id",(await db.from("appointments").select("customer_id").eq("id",appointmentId).single()).data?.customer_id).single(),db.from("services").select("name").eq("id",(await db.from("appointments").select("service_id").eq("id",appointmentId).single()).data?.service_id).single(),db.from("staff").select("display_name").eq("id",(await db.from("appointments").select("staff_id").eq("id",appointmentId).single()).data?.staff_id).single()]);
+      if(b&&c){
+        const raw=token(),{error:tokenError}=await db.from("customer_manage_tokens").insert({appointment_id:appointmentId,token_hash:await hash(raw),expires_at:new Date(Date.now()+365*86400000).toISOString()});if(tokenError)throw tokenError;
+        const base=String(b.public_base_url||Deno.env.get("BOOKLY_PUBLIC_URL")||"").replace(/\/+$/,""),manage=base?base+"/customer.html?token="+encodeURIComponent(raw):"";
+        const date=new Intl.DateTimeFormat("en-GB",{timeZone:b.timezone||"Europe/Rome",dateStyle:"long",timeStyle:"short"}).format(new Date(confirmed.starts_at));
+        await sendEmail(c.email,"Payment received — appointment confirmed — "+b.name,"<p>Hello "+esc(c.full_name)+", your payment has been received and your appointment for "+esc(s?.name||"appointment")+" on "+esc(date)+" is confirmed.</p>"+(manage?"<p><a href=\""+esc(manage)+"\">View, reschedule or cancel your appointment</a></p>":""));
+      }
+    }else{
+      const {data:current}=await db.from("appointments").select("status,customer_id").eq("id",appointmentId).maybeSingle();
+      if(current?.status==="cancelled"){
+        const {data:b}=await db.from("businesses").select("name,email").eq("id",p.business_id).single();
+        if(b?.email)await sendEmail(b.email,"Action required: payment received for cancelled appointment — "+b.name,"<p>A Stripe payment was received for an appointment that is already cancelled. Review the payment in Stripe and decide whether a refund is due.</p><p>Appointment ID: "+esc(appointmentId)+"</p>");
+      }
+    }
   }else{
     await db.from("payments").update({status:event.type.endsWith("expired")?"expired":"failed",updated_at:new Date().toISOString()}).eq("id",p.id).eq("status","pending");
     const {data:otherPending,error:pendingError}=await db.from("payments").select("id").eq("appointment_id",appointmentId).eq("status","pending").neq("id",p.id).limit(1);
