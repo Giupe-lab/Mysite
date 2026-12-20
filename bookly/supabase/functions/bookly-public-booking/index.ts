@@ -64,9 +64,10 @@ Deno.serve(async (req: Request) => {
     const localStart = get("hour") + ":" + get("minute");
     const endParts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(end);
     const endTime = (endParts.find((p) => p.type === "hour")?.value ?? "00") + ":" + (endParts.find((p) => p.type === "minute")?.value ?? "00");
-    const { data: hours, error: hoursError } = await admin.from("working_hours").select("staff_id,opens_at,closes_at").eq("business_id", business.id).eq("weekday", weekday).eq("active", true).or(`staff_id.is.null,staff_id.eq.${staff_id}`);
+    const { data: hours, error: hoursError } = await admin.from("working_hours").select("staff_id,opens_at,closes_at,active").eq("business_id", business.id).eq("weekday", weekday).or(`staff_id.is.null,staff_id.eq.${staff_id}`);
     if (hoursError) throw hoursError;
-    const validHours = (hours ?? []).filter((h) => h.staff_id === staff_id).concat((hours ?? []).filter((h) => h.staff_id === null));
+    const staffOverrides = (hours ?? []).filter((h) => h.staff_id === staff_id);
+    const validHours = staffOverrides.length ? staffOverrides.filter((h) => h.active) : (hours ?? []).filter((h) => h.staff_id === null && h.active);
     if (!validHours.some((h) => localStart >= String(h.opens_at).slice(0,5) && endTime <= String(h.closes_at).slice(0,5))) return reply({ error: "This time is outside the team's working hours." }, 409);
 
     const { data: blocked, error: blockedError } = await admin.from("blocked_times").select("id").eq("business_id", business.id).lt("starts_at", end.toISOString()).gt("ends_at", start.toISOString()).or(`staff_id.is.null,staff_id.eq.${staff_id}`).limit(1);
