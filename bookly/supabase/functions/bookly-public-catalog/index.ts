@@ -8,7 +8,7 @@ Deno.serve(async (req:Request)=>{
   const slug=new URL(req.url).searchParams.get("business")||"";if(!slug||slug.length>100)return reply({error:"Business is required"},400);
   const url=Deno.env.get("SUPABASE_URL")??"",key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??Deno.env.get("SUPABASE_SECRET_KEY")??"";if(!url||!key)throw new Error("Server configuration missing");
   const db=createClient(url,key,{db:{schema:"bookly_pro"},auth:{persistSession:false,autoRefreshToken:false}});
-  const {data:business,error}=await db.from("businesses").select("id,name,slug,timezone,currency").eq("slug",slug).maybeSingle();if(error||!business)return reply({error:"Business not found"},404);
+  const {data:business,error}=await db.from("businesses").select("id,name,slug,timezone,currency,payment_mode,deposit_percent,customer_cancellation_notice_hours").eq("slug",slug).maybeSingle();if(error||!business)return reply({error:"Business not found"},404);
   const now=new Date(),until=new Date(Date.now()+180*86400000).toISOString();
   const [services,staff,hours,appointments,blocked]=await Promise.all([
    db.from("services").select("id,name,description,duration_minutes,price").eq("business_id",business.id).eq("active",true).order("name"),
