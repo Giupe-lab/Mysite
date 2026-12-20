@@ -1,12 +1,11 @@
 -- BOOKLY PRO 0.6.0 — scheduled reminders
 -- Run only after enabling pg_cron, pg_net and Supabase Vault on a dedicated BOOKLY project.
 -- Replace all three placeholder values with the buyer's own project details.
--- Generate a unique long random cron secret and set the same value as BOOKLY_CRON_SECRET
--- in Supabase Dashboard > Edge Functions > Secrets.
+-- The cron bearer token is generated inside Supabase Vault; workers validate it through a restricted RPC.
 
 select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co','bookly_project_url');
 select vault.create_secret('sb_publishable_YOUR_KEY','bookly_publishable_key');
-select vault.create_secret('REPLACE_WITH_A_LONG_RANDOM_CRON_SECRET','bookly_cron_secret');
+select vault.create_secret(encode(gen_random_bytes(32),'base64'),'bookly_cron_secret','BOOKLY scheduled worker bearer token');
 
 select cron.schedule(
  'bookly-reminders-every-five-minutes',
