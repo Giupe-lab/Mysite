@@ -110,6 +110,7 @@ Before accepting real bookings, configure Auth email delivery, enable leaked-pas
 - `index.html` — interactive demo
 - `admin.html` — connected owner workspace
 - `booking.html` — public booking page
+- `customer.html` — token-protected customer appointment portal
 - `config.example.js` — safe browser configuration template
 - `database/schema.sql` — schema, constraints, grants and RLS policies
 - `supabase/functions/bookly-public-catalog/index.ts` — public catalogue and availability endpoint
