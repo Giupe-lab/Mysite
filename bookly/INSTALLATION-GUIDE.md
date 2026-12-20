@@ -1,6 +1,6 @@
 # BOOKLY PRO — Installation & Deployment Guide
 
-Version: 0.5.0-rc1  
+Version: 0.6.0-rc1  
 Product type: self-hosted web application source code
 
 This guide is for the person who purchases and installs BOOKLY PRO. Each installation must use accounts and infrastructure controlled by that buyer.
@@ -49,7 +49,7 @@ Use an email provider and sender address you control. Review Auth email template
 
 **Security:** only the publishable key belongs in config.js. Never put a Supabase secret key, service-role key, Resend API key, password or other server secret in HTML, JavaScript, GitHub Pages or any browser-accessible file.
 
-## 4. Deploy the three Supabase Edge Functions
+## 4. Deploy the seven Supabase Edge Functions
 
 The source files are included under supabase/functions/ in the package.
 
@@ -63,16 +63,20 @@ Using a terminal:
 
     supabase link --project-ref YOUR_PROJECT_REF
 
-3. Deploy the public catalogue and public booking endpoints with JWT verification disabled. Customers do not have a BOOKLY account:
+3. Deploy the public catalogue, public booking, customer-management, payment-creation, Stripe webhook and reminder endpoints with JWT verification disabled. Each validates its own customer token, Stripe signature or cron secret:
 
     supabase functions deploy bookly-public-catalog --no-verify-jwt
     supabase functions deploy bookly-public-booking --no-verify-jwt
+    supabase functions deploy bookly-customer-manage --no-verify-jwt
+    supabase functions deploy bookly-payment-create --no-verify-jwt
+    supabase functions deploy bookly-stripe-webhook --no-verify-jwt
+    supabase functions deploy bookly-send-reminders --no-verify-jwt
 
 4. Deploy the appointment status email endpoint with default JWT verification enabled. It is called by the authenticated owner workspace:
 
     supabase functions deploy bookly-appointment-status-email
 
-5. In Supabase Dashboard → Edge Functions, confirm all three functions are deployed and active.
+5. In Supabase Dashboard → Edge Functions, confirm all seven functions are deployed and active.
 
 The Edge Functions use Supabase's server-provided project environment and server-side privileged key. Do not copy that key into frontend configuration.
 
@@ -101,7 +105,31 @@ Appointment emails are sent by the Supabase Edge Functions through the buyer's o
 
 **Two separate email systems:** Supabase Auth email/SMTP handles owner registration and password recovery. Resend handles booking-request notifications and customer appointment status messages. Configuring one does not automatically configure the other.
 
-## 6. First-time owner setup
+## 6. Configure Stripe payments
+
+1. Create a Stripe account controlled by the business owner and complete Stripe's business verification.
+2. In Stripe Dashboard → Developers → API keys, copy the secret key (use a test key during testing).
+3. In Supabase Dashboard → Edge Functions → Secrets, set `STRIPE_SECRET_KEY`.
+4. Add a webhook endpoint: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-stripe-webhook`.
+5. Subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`.
+6. Copy the webhook signing secret (`whsec_...`) to Supabase as `STRIPE_WEBHOOK_SECRET`.
+7. In BOOKLY Settings → Business profile, choose No online payment, Require full payment or Require deposit; set the deposit percentage and public website base URL.
+8. Test a complete checkout using Stripe test mode and test card details. Confirm the webhook marks the payment paid and appointment confirmed before enabling live keys.
+
+BOOKLY does not store card details. Stripe hosts the checkout page. Refunds are not automatic: the operator handles refunds in Stripe and contacts the customer. A payment received after an appointment was already cancelled is flagged for owner review.
+
+## 7. Configure automatic email reminders
+
+1. Ensure Resend API key and verified sender are configured as described in the email section.
+2. In Supabase Dashboard → Integrations/Database Extensions, enable `pg_cron`, `pg_net` and Vault.
+3. Generate a long random secret and save it as the Edge Function secret `BOOKLY_CRON_SECRET`.
+4. Edit `database/scheduling.sql`: replace the project URL, publishable key and cron secret placeholders with the values for this installation. Run the file once in SQL Editor.
+5. Confirm the `bookly-reminders-every-five-minutes` job is active in Supabase Cron.
+6. Create a test appointment far enough in the future to exercise the reminder queue, then test the worker and email delivery. The worker retries transient failures up to five times.
+
+The reminder worker sends 24-hour and 2-hour emails. If an appointment is cancelled, pending reminders are cancelled. Rescheduling recalculates future reminder times.
+
+## 8. First-time owner setup
 
 1. Open the installed admin.html page over HTTPS.
 2. Choose Create account and register with the business owner's email address.
@@ -113,7 +141,7 @@ Appointment emails are sent by the Supabase Edge Functions through the buyer's o
 8. Add unavailable periods under Block time off when needed.
 9. Copy the public booking link shown in the workspace and test it in a private/incognito browser window.
 
-## 7. Public booking URL
+## 9. Public booking URL
 
 The public page uses this pattern:
 
@@ -121,11 +149,11 @@ The public page uses this pattern:
 
 Replace the example host and slug with the actual installation address and slug saved in the business profile. Share this URL on the business website or with customers.
 
-Customers do not need a BOOKLY account. They select a service, team member, date and available time, then enter their contact details and submit a booking request.
+Customers do not need a BOOKLY account. They select a service, team member, date and available time, then enter their contact details. If payments are disabled, the booking is confirmed immediately. If full payment or a deposit is required, the time is held until Stripe confirms payment. The customer receives a private link to view, reschedule or cancel the appointment.
 
 A submitted request is initially **pending**. It is not automatically confirmed. The business owner must review it and confirm or cancel it from the workspace.
 
-## 8. Go-live checklist
+## 10. Go-live checklist
 
 - [ ] Dedicated Supabase project created for this installation.
 - [ ] database/schema.sql executed successfully.
@@ -133,7 +161,12 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 - [ ] Auth Site URL and allowed redirect URLs set to the production HTTPS address.
 - [ ] Production Supabase Auth email delivery configured.
 - [ ] Frontend config.js contains only the project URL and publishable key.
-- [ ] All three Edge Functions deployed and active.
+- [ ] All seven Edge Functions deployed and active.
+- [ ] 0.6.0 migration applied to the dedicated project.
+- [ ] Stripe test-mode checkout and signed webhook tested.
+- [ ] Stripe live-mode keys and webhook enabled only after test-mode success.
+- [ ] pg_cron reminder job active and test reminders delivered.
+- [ ] Customer portal view, reschedule and cancellation tested.
 - [ ] Resend domain verified and email secrets configured.
 - [ ] Business profile and notification email saved.
 - [ ] At least one service, team member and weekly schedule configured.
@@ -145,7 +178,7 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 
 Do not accept real customer bookings until the buyer has completed the go-live checks.
 
-## 9. Troubleshooting
+## 11. Troubleshooting
 
 | Symptom | Checks |
 |---|---|
@@ -159,7 +192,7 @@ Do not accept real customer bookings until the buyer has completed the go-live c
 | Resend rejects recipients | A test sender is restricted. Verify a domain in Resend and use a sender address on that domain. |
 | Owner cannot access another business | This is expected: owner data is isolated by Row Level Security. |
 
-## 10. Backups, privacy and maintenance
+## 12. Backups, privacy and maintenance
 
 The buyer is responsible for customer communications, lawful basis, privacy notices, retention periods, deletion requests, backups and access to their Supabase and hosting accounts.
 
