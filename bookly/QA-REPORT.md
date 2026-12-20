@@ -1,7 +1,7 @@
 # BOOKLY PRO — QA Report
 
-Date: 2026-12-13
-Candidate: 0.4.0-rc10
+Date: 2026-12-20
+Candidate: 0.7.1-rc1
 Hotfix: booking Edge Function version 6 now treats Resend transport failures as non-fatal after a booking is committed, preventing false booking failures and duplicate customer retries.
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
@@ -303,7 +303,7 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Dedicated Supabase migration, Stripe test checkout/webhook, Resend reminders and real customer portal transactions remain buyer-environment go-live tests, not source-build failures.
 
 
-## Google Calendar integration — 2026-12-20 (0.7.0-rc1 source implementation)
+## Google Calendar integration — 2026-12-20 (0.7.1-rc1 implementation)
 
 - [x] Added the 0.7.0 database migration for per-business Google connection metadata, encrypted-token storage fields, OAuth state and appointment sync queue.
 - [x] Added server-side OAuth start/callback/status/disconnect flow. OAuth state is random, single-use, time-limited and bound to the signed-in owner/business.
