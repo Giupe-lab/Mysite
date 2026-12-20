@@ -1,6 +1,6 @@
 # BOOKLY PRO — Installation & Deployment Guide
 
-Version: 0.7.1-rc1  
+Version: 0.7.2-rc1  
 Product type: self-hosted web application source code
 
 This guide is for the person who purchases and installs BOOKLY PRO. Each installation must use accounts and infrastructure controlled by that buyer.
@@ -24,7 +24,7 @@ Do not install BOOKLY PRO into a Supabase project containing unrelated applicati
 3. Open SQL Editor.
 4. Open the supplied file database/schema.sql, copy its complete contents and run it once.
 5. Confirm the script completes without errors. It creates the bookly_pro schema, application tables, indexes, Row Level Security policies and appointment-overlap constraint.
-6. Run migrations in this order: `database/migrations/2026-12-20-bookly-0.6.0.sql`, `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql`, then `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql`.
+6. Run migrations in this order: `database/migrations/2026-12-20-bookly-0.6.0.sql`, `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql`, then `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` and `database/migrations/2026-12-20-bookly-0.7.2-google-token-privacy.sql`.
 7. Open Project Settings → API and add bookly_pro to Exposed schemas.
 8. Do not grant public/anonymous direct access to application tables. The supplied SQL grants the required permissions to authenticated owners and the service role; public booking endpoints use server-side functions.
 9. In Authentication → URL Configuration, set the Site URL to the final HTTPS URL of the BOOKLY installation. Add the exact installation URL/path to allowed redirect URLs.
@@ -192,7 +192,7 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 - [ ] All nine Edge Functions deployed and active.
 - [ ] Google Calendar OAuth credentials, encryption key and redirect URI configured (if Calendar sync is enabled).
 - [ ] Google Calendar authorization, event creation/update/cancellation and external busy-time blocking tested (if enabled).
-- [ ] 0.6.0, 0.7.0 and 0.7.1 migrations applied to the dedicated project.
+- [ ] 0.6.0, 0.7.0, 0.7.1 and 0.7.2 migrations applied to the dedicated project.
 - [ ] Stripe test-mode checkout and signed webhook tested.
 - [ ] Stripe live-mode keys and webhook enabled only after test-mode success.
 - [ ] pg_cron reminder and Google Calendar sync jobs active and test reminders delivered.
