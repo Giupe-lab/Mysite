@@ -18,7 +18,9 @@ Deno.serve(async(req:Request)=>{
   if(event.type==="charge.refunded"){
     const charge=event.data.object,pi=typeof charge.payment_intent==="string"?charge.payment_intent:null;if(!pi)return reply({received:true,ignored:true});
     const {data:alreadyRefund,error:refundLookupError}=await db.from("stripe_webhook_events").select("id").eq("id",event.id).maybeSingle();if(refundLookupError)throw refundLookupError;if(alreadyRefund)return reply({received:true,duplicate:true});
-    const {data:payment,error:paymentLookupError}=await db.from("payments").select("id").eq("stripe_payment_intent_id",pi).maybeSingle();if(paymentLookupError)throw paymentLookupError;if(!payment)return reply({received:true,ignored:true});
+    let {data:payment,error:paymentLookupError}=await db.from("payments").select("id").eq("stripe_payment_intent_id",pi).maybeSingle();if(paymentLookupError)throw paymentLookupError;
+    if(!payment){const stripeKey=Deno.env.get("STRIPE_SECRET_KEY");if(stripeKey){const intentResponse=await fetch("https://api.stripe.com/v1/payment_intents/"+pi,{headers:{Authorization:"Bearer "+stripeKey}});if(intentResponse.ok){const intent=await intentResponse.json(),paymentId=intent.metadata?.payment_id;if(paymentId){const lookup=await db.from("payments").select("id").eq("id",paymentId).maybeSingle();if(lookup.error)throw lookup.error;payment=lookup.data}}}}
+    if(!payment)return reply({received:true,ignored:true});
     const refundStatus=Number(charge.amount_refunded)>=Number(charge.amount)?"refunded":"partially_refunded";
     const {error:updateError}=await db.from("payments").update({status:refundStatus,updated_at:new Date().toISOString()}).eq("id",payment.id);if(updateError)throw updateError;
     const {error:eventError}=await db.from("stripe_webhook_events").insert({id:event.id,event_type:event.type});if(eventError?.code==="23505")return reply({received:true,duplicate:true});if(eventError)throw eventError;
