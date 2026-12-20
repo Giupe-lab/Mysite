@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
     const rawToken = makeCustomerToken();
     const { error: tokenError } = await admin.from("customer_manage_tokens").insert({ appointment_id: appointment.id, token_hash: await sha256(rawToken), expires_at: new Date(Date.now() + 365 * 86400000).toISOString() });
     if (tokenError) throw tokenError;
-    const base = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\\/+$/, "");
+    const base = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\/+$/, "");
     const manageUrl = base ? base + "/customer.html?token=" + encodeURIComponent(rawToken) : "";
     const dateLabel = new Intl.DateTimeFormat("en-GB", { timeZone: tz, dateStyle: "long", timeStyle: "short" }).format(start);
     const safeBusiness = esc(business.name), safeCustomer = esc(full_name.trim()), safeService = esc(service.name), safeStaff = esc(staff.display_name), safeDate = esc(dateLabel);
