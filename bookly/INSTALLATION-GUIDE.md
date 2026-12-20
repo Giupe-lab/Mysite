@@ -189,7 +189,9 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 - [ ] Auth Site URL and allowed redirect URLs set to the production HTTPS address.
 - [ ] Production Supabase Auth email delivery configured.
 - [ ] Frontend config.js contains only the project URL and publishable key.
-- [ ] All nine Edge Functions deployed and active.\n- [ ] Google Calendar OAuth credentials, encryption key and redirect URI configured (if Calendar sync is enabled).\n- [ ] Google Calendar authorization, event creation/update/cancellation and external busy-time blocking tested (if enabled).
+- [ ] All nine Edge Functions deployed and active.
+- [ ] Google Calendar OAuth credentials, encryption key and redirect URI configured (if Calendar sync is enabled).
+- [ ] Google Calendar authorization, event creation/update/cancellation and external busy-time blocking tested (if enabled).
 - [ ] 0.6.0, 0.7.0 and 0.7.1 migrations applied to the dedicated project.
 - [ ] Stripe test-mode checkout and signed webhook tested.
 - [ ] Stripe live-mode keys and webhook enabled only after test-mode success.
