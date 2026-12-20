@@ -198,3 +198,29 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Customer-facing success message now says the appointment is confirmed, not awaiting business approval.
 - [x] Customer confirmation email and business notification copy updated to reflect an already-confirmed appointment.
 - [ ] Fresh live booking POST, race-condition test and both production email inboxes still need end-to-end verification after deployment.
+
+
+## BOOKLY PRO 0.5.0-rc1 — workspace and customer experience update (2026-12-20)
+
+### Implemented
+- [x] Added a searchable customer directory with customer contact details, appointment counts and latest appointment.
+- [x] Added CSV export for customer records and the booking register.
+- [x] Added appointment lifecycle actions for completed and no-show outcomes, while retaining confirmation and cancellation notifications only for the statuses that have customer email templates.
+- [x] Added dashboard indicators for today's appointments and the combined value of confirmed/completed appointments. This is a booking-value metric, not a payment ledger or collected revenue.
+- [x] Public booking submissions now reuse an existing customer record for the same business and email address, allowing repeat bookings to build a customer history instead of creating a new record each time.
+- [x] Added Google Calendar and iCalendar (.ics) actions to the customer booking success screen.
+- [x] Updated the product landing page, README, marketplace copy and owner guide to describe the actual capabilities and current exclusions.
+- [x] Bumped the release candidate to 0.5.0-rc1.
+
+### Static verification
+- [x] Parsed inline JavaScript in admin.html, booking.html, index.html and bookly-product/index.html with the JavaScript engine; no syntax errors remain.
+- [x] Checked that the customer directory, CSV actions, booking outcome statuses and calendar export are present in the committed source.
+- [x] Checked that the booking Edge Function reuses customer records by business/email and only removes a customer row after a failed appointment insert when that row was created by the current request.
+
+### Not claimed as verified
+- [ ] A new live booking transaction and calendar-import test were not run after these changes.
+- [ ] A clean buyer-project installation, Auth SMTP, production Resend delivery and independent browser/device tests remain release gates.
+- [ ] Online payments, deposits, SMS/WhatsApp, Google/Apple calendar synchronization, recurring appointments, waitlists and native mobile apps remain excluded. Google Calendar/iCalendar here means an export action after a booking, not two-way synchronization.
+- [ ] Customer CSV exports contain personal data; each operator must protect exported files and follow applicable privacy, retention and deletion requirements.
+
+**Release decision:** 0.5.0-rc1 improves the operational workspace and customer journey, but remains a release candidate. Do not market excluded integrations or claim production certification until the remaining live and clean-install checks are completed.
