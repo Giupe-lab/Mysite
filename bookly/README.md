@@ -53,18 +53,18 @@ The interactive preview includes browser-only sample records. The owner workspac
 
 ## Requirements
 - A dedicated Supabase project for this BOOKLY PRO installation
-- A Google Cloud project with the Google Calendar API enabled and a Web OAuth client
+- Optional: a Google Cloud project with the Google Calendar API enabled and a Web OAuth client (only if the buyer enables Google Calendar sync)
 - A static HTTPS host
 - Supabase project URL and publishable key
 - Supabase Auth email delivery configured for production sign-up, plus a Resend account and verified sender domain for booking notifications
-- A Stripe account and API/webhook secrets when full payments or deposits are enabled
-- Supabase pg_cron, pg_net and Vault when automatic reminders and Google Calendar queue processing are enabled
+- Optional: a Stripe account and API/webhook secrets when full payments or deposits are enabled
+- Optional: Supabase pg_cron, pg_net and Vault when automatic reminders or Google Calendar queue processing are enabled
 - A modern browser
 
 ## Installation
 1. Create a dedicated Supabase project. Do not install BOOKLY PRO into a project used by another application.
 2. Open the SQL Editor and run `database/schema.sql`.
-3. Run `database/migrations/2026-12-20-bookly-0.6.0.sql` after the base schema, then `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` and `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql`. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
+3. Run the migrations in order after the base schema: `database/migrations/2026-12-20-bookly-0.6.0.sql`, `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql`, `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` and `database/migrations/2026-12-20-bookly-0.7.2-google-token-privacy.sql`. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
 4. In Supabase Auth URL Configuration, set the Site URL and allowed redirect URLs to your hosted domain.
 5. Configure production SMTP/email delivery for owner sign-up and password recovery. Booking notifications use Resend separately; create a Resend API key and verify a sender domain.
 6. Copy `config.example.js` to `config.js`.
