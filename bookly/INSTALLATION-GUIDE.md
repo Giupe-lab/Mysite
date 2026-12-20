@@ -179,7 +179,7 @@ Replace the example host and slug with the actual installation address and slug 
 
 Customers do not need a BOOKLY account. They select a service, team member, date and available time, then enter their contact details. If payments are disabled, the booking is confirmed immediately. If full payment or a deposit is required, the time is held until Stripe confirms payment. The customer receives a private link to view, reschedule or cancel the appointment.
 
-A submitted request is initially **pending**. It is not automatically confirmed. The business owner must review it and confirm or cancel it from the workspace.
+When online payments are disabled, a valid public booking is **confirmed immediately** after server-side availability and overlap checks. When full payment or a deposit is enabled, the appointment remains **pending payment** until Stripe sends a verified successful webhook. The owner can then manage, complete or cancel confirmed appointments from the workspace.
 
 ## 11. Go-live checklist
 
