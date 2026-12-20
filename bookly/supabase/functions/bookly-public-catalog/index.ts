@@ -13,7 +13,7 @@ Deno.serve(async (req:Request)=>{
   const [services,staff,hours,appointments,blocked]=await Promise.all([
    db.from("services").select("id,name,description,duration_minutes,price").eq("business_id",business.id).eq("active",true).order("name"),
    db.from("staff").select("id,display_name").eq("business_id",business.id).eq("active",true).order("display_name"),
-   db.from("working_hours").select("weekday,staff_id,opens_at,closes_at").eq("business_id",business.id).eq("active",true).order("weekday"),
+   db.from("working_hours").select("weekday,staff_id,opens_at,closes_at,active").eq("business_id",business.id).order("weekday"),
    db.from("appointments").select("staff_id,starts_at,ends_at").eq("business_id",business.id).neq("status","cancelled").gt("ends_at",now.toISOString()).lt("starts_at",until),
    db.from("blocked_times").select("staff_id,starts_at,ends_at").eq("business_id",business.id).gt("ends_at",now.toISOString()).lt("starts_at",until)
   ]);
