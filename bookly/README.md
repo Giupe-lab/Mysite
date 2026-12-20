@@ -52,6 +52,8 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - A static HTTPS host
 - Supabase project URL and publishable key
 - Supabase Auth email delivery configured for production sign-up, plus a Resend account and verified sender domain for booking notifications
+- A Stripe account and API/webhook secrets when full payments or deposits are enabled
+- Supabase pg_cron, pg_net and Vault when automatic reminders are enabled
 - A modern browser
 
 ## Installation
