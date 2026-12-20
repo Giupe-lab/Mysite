@@ -43,7 +43,7 @@ Deno.serve(async(req:Request)=>{
    const state=randomState(),stateHash=await hash(state);
    const {error}=await db.from("google_oauth_states").insert({state_hash:stateHash,business_id:business.id,owner_user_id:user.id,expires_at:new Date(Date.now()+10*60*1000).toISOString()});
    if(error)throw error;
-   const params=new URLSearchParams({client_id:clientId,redirect_uri:callbackUrl(),response_type:"code",scope:"https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.freebusy",access_type:"offline",prompt:"consent",include_granted_scopes:"true",state});
+   const params=new URLSearchParams({client_id:clientId,redirect_uri:callbackUrl(),response_type:"code",scope:"https://www.googleapis.com/auth/calendar.events.owned https://www.googleapis.com/auth/calendar.freebusy",access_type:"offline",prompt:"consent",include_granted_scopes:"true",state});
    return reply({authorization_url:"https://accounts.google.com/o/oauth2/v2/auth?"+params.toString()});
   }
   if(action==="status"){
