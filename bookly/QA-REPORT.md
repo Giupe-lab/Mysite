@@ -1,5 +1,19 @@
 # BOOKLY PRO — QA Report
 
+## Current authoritative status — 0.7.2-rc1
+
+This section is the current release snapshot. The dated entries below are the verification history for earlier candidates and must not override this summary.
+
+- The distributable 0.7.2-rc1 ZIP contains the frontend, base schema, migrations 0.6.0 through 0.7.2, nine Edge Functions, configuration example and buyer documentation.
+- The package archive integrity check passed. The buyer ZIP excludes the live `config.js`; it contains only `config.example.js` with placeholders. No service-role key, Stripe secret, Resend key, Google OAuth secret or private key is included.
+- Inline JavaScript syntax validation passed for the HTML pages in the package. GitHub Actions run 243 completed Deno type-checking and JavaScript validation successfully.
+- The public booking source confirms a valid booking immediately when online payments are disabled. If full payment or a deposit is enabled, the appointment remains pending payment until a verified Stripe webhook confirms payment.
+- Google Calendar is optional. The core booking workflow does not require the seller's Google account or the buyer's Google credentials. A buyer who enables sync must configure their own Google Cloud OAuth client and encryption key; real OAuth/Calendar operations have not yet been certified against a live buyer account.
+- Stripe, Resend and production Supabase Auth email delivery require credentials and configuration owned by the buyer. Their production provider flows have not been fully certified in a clean buyer installation.
+- The demo backend is a development environment in the isolated `bookly_pro` schema of the ORVEX ERP Supabase project. It is not a production tenant and must not receive real customer data. Buyers must create a dedicated Supabase project.
+- Release status remains **release candidate**, not production-certified. Before claiming a fully verified installation, complete the clean-install Auth, booking/customer portal and relevant provider tests listed in the marketplace checklist.
+
+
 Date: 2026-12-20
 Candidate: 0.7.2-rc1
 Hotfix: booking Edge Function version 6 now treats Resend transport failures as non-fatal after a booking is committed, preventing false booking failures and duplicate customer retries.
