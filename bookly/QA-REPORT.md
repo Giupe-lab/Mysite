@@ -311,14 +311,14 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Added a scheduled queue worker to create/update/delete BOOKLY-owned Google Calendar events for confirmed/cancelled appointments, with retries.
 - [x] Added Google FreeBusy checks to the public catalogue and repeated the check server-side when a customer submits a booking.
 - [x] Added owner Settings controls to connect/reconnect and disconnect Google Calendar.
-- [x] Updated README, installation guide, owner guide and marketplace listing for the 0.7.0 candidate.
+- [x] Updated README, installation guide, owner guide and marketplace listing for the 0.7.1 candidate.
 - [ ] Google Cloud OAuth consent, real OAuth callback, refresh-token renewal/revocation, Calendar event writes/deletes, FreeBusy behavior and timezone edge cases have **not** been exercised against a real Google account.
 - [x] Supabase 0.6.0, 0.7.0 and 0.7.1 migrations have been applied to the existing ORVEX ERP Supabase project, strictly within the isolated `bookly_pro` schema. The original BOOKLY base schema was already present; all BOOKLY tables remain empty. No ORVEX ERP application tables were changed, and the shared `Trading Journal` project was not accessed or changed.
 - [ ] Google OAuth credentials and the token encryption key have not been created or stored for any installation. The buyer/operator must configure them as documented.
-- [x] GitHub Actions release build run 206 completed successfully after the TypeScript annotation fix: Deno type-check passed for all Edge Functions, inline browser JavaScript validation passed, and the distributable archive was created. The OAuth scope was subsequently narrowed to `calendar.events.owned` plus `calendar.freebusy` (a string-only scope change).
-- [ ] The downloadable source ZIP must be regenerated from the latest GitHub `main` source before marketplace upload.
+- [x] GitHub Actions release build run 232 completed successfully: Deno type-check passed for all Edge Functions, inline browser JavaScript validation passed, and the distributable archive was created. The OAuth scopes are `calendar.events.owned` plus `calendar.freebusy`.
+- [x] Downloadable source ZIP regenerated from GitHub `main`: 43 files, 278,844 uncompressed bytes, archive integrity check passed. SHA-256: `cd08b82a9405799e60e3be5d7206545eed6784bef861dab5945fc9f30a62d642`.
 
-**Release decision:** Google Calendar is implemented in source and its OAuth/sync functions are deployed to the demo backend, but real Google OAuth and Calendar API operations are not yet configured or end-to-end certified. The demo backend now runs in the isolated `bookly_pro` schema of the ORVEX ERP project; it is not a dedicated production customer project. BOOKLY PRO remains a release candidate pending real Google OAuth/Calendar tests, buyer-side Stripe and email configuration, clean-install testing and a regenerated archive.
+**Release decision:** Google Calendar is implemented in source and its OAuth/sync functions are deployed to the demo backend, but real Google OAuth and Calendar API operations are not yet configured or end-to-end certified. The demo backend now runs in the isolated `bookly_pro` schema of the ORVEX ERP project; it is not a dedicated production customer project. BOOKLY PRO remains a release candidate pending real Google OAuth/Calendar tests, buyer-side Stripe and email configuration, and a clean buyer-install test.
 
 - [x] Browser inline JavaScript in the current `admin.html` and `booking.html` was independently syntax-checked after the integration changes; both scripts parsed successfully.
 
