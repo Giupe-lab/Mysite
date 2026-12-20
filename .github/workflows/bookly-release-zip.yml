@@ -33,7 +33,7 @@ jobs:
           const files = ['bookly/admin.html','bookly/booking.html','bookly/customer.html','bookly/index.html','bookly-product/index.html'];
           for (const file of files) {
             const html = fs.readFileSync(file, 'utf8');
-            const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+            const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
             for (const script of scripts) new Function(script);
             console.log('Validated', file, scripts.length, 'inline scripts');
           }
