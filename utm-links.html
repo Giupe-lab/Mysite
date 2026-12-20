@@ -46,7 +46,7 @@ main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.ey
 const base='https://giupe-lab.github.io/Mysite';
 const destination=document.getElementById('destination'),source=document.getElementById('source'),campaign=document.getElementById('campaign'),content=document.getElementById('content'),result=document.getElementById('result'),status=document.getElementById('status');
 function slug(value,fallback){
- return (value.trim()||fallback).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80)||fallback;
+ return (value.trim()||fallback).toLowerCase().replace(/[^a-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,80)||fallback;
 }
 function build(){
  const parts=source.value.split('|');
