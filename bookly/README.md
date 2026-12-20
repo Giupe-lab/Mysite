@@ -38,6 +38,10 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
 - Responsive desktop and mobile layouts
+- Customer directory with searchable name/email/phone, booking history and CSV export
+- Booking register and customer CSV exports for operational reporting
+- Appointment lifecycle management: confirmed, completed, cancelled and no-show
+- Overview KPIs for today's appointments and confirmed/completed booking value
 
 ## Requirements
 - A dedicated Supabase project for this BOOKLY PRO installation
