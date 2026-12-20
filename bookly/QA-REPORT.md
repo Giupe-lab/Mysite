@@ -1,7 +1,7 @@
 # BOOKLY PRO — QA Report
 
 Date: 2026-12-20
-Candidate: 0.7.1-rc1
+Candidate: 0.7.2-rc1
 Hotfix: booking Edge Function version 6 now treats Resend transport failures as non-fatal after a booking is committed, preventing false booking failures and duplicate customer retries.
 Environment: GitHub Pages frontend + isolated BOOKLY PRO schema on Supabase project
 Scope: temporary QA business only; other application schemas and data were not modified.
@@ -303,7 +303,7 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Dedicated Supabase migration, Stripe test checkout/webhook, Resend reminders and real customer portal transactions remain buyer-environment go-live tests, not source-build failures.
 
 
-## Google Calendar integration — 2026-12-20 (0.7.1-rc1 implementation)
+## Google Calendar integration — 2026-12-20 (0.7.2-rc1 implementation)
 
 - [x] Added the 0.7.0 database migration for per-business Google connection metadata, encrypted-token storage fields, OAuth state and appointment sync queue.
 - [x] Added server-side OAuth start/callback/status/disconnect flow. OAuth state is random, single-use, time-limited and bound to the signed-in owner/business.
@@ -313,7 +313,7 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Added owner Settings controls to connect/reconnect and disconnect Google Calendar.
 - [x] Updated README, installation guide, owner guide and marketplace listing for the 0.7.1 candidate.
 - [ ] Google Cloud OAuth consent, real OAuth callback, refresh-token renewal/revocation, Calendar event writes/deletes, FreeBusy behavior and timezone edge cases have **not** been exercised against a real Google account.
-- [x] Supabase 0.6.0, 0.7.0 and 0.7.1 migrations have been applied to the existing ORVEX ERP Supabase project, strictly within the isolated `bookly_pro` schema. The original BOOKLY base schema was already present; all BOOKLY tables remain empty. No ORVEX ERP application tables were changed, and the shared `Trading Journal` project was not accessed or changed.
+- [x] Supabase 0.6.0, 0.7.0, 0.7.1 and 0.7.2 migrations have been applied to the existing ORVEX ERP Supabase project, strictly within the isolated `bookly_pro` schema. The original BOOKLY base schema was already present; all BOOKLY tables remain empty. No ORVEX ERP application tables were changed, and the shared `Trading Journal` project was not accessed or changed.
 - [ ] Google OAuth credentials and the token encryption key have not been created or stored for any installation. The buyer/operator must configure them as documented.
 - [x] GitHub Actions release build run 232 completed successfully: Deno type-check passed for all Edge Functions, inline browser JavaScript validation passed, and the distributable archive was created. The OAuth scopes are `calendar.events.owned` plus `calendar.freebusy`.
 - [x] Downloadable source ZIP regenerated from GitHub `main`: 43 files, 278,844 uncompressed bytes, archive integrity check passed.
@@ -323,7 +323,7 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Browser inline JavaScript in the current `admin.html` and `booking.html` was independently syntax-checked after the integration changes; both scripts parsed successfully.
 
 
-## Demo backend deployment — 2026-12-20 (BOOKLY 0.7.1-rc1)
+## Demo backend deployment — 2026-12-20 (BOOKLY 0.7.2-rc1)
 
 - [x] Confirmed the ORVEX ERP Supabase project already contained the BOOKLY base schema in `bookly_pro`; all eight base tables had zero rows.
 - [x] Applied the 0.6.0 payment/customer-portal/reminder migration.
@@ -338,3 +338,5 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Google OAuth client ID/secret and token encryption key have not been configured; real Google account connection remains pending.
 - [ ] Resend and Stripe production secrets have not been configured in this project. Payment and production email delivery remain buyer/provider setup tasks.
 - [ ] Supabase issue scan still reports existing ORVEX project-level warnings (Auth leaked-password protection disabled, existing public SECURITY DEFINER RPCs, and btree_gist in public). These predate BOOKLY deployment and were not changed because they belong to the ORVEX ERP project, not the BOOKLY schema.
+
+- [x] 0.7.2 security verification: browser roles cannot SELECT from `bookly_pro.google_calendar_connections`; only `service_role` can read encrypted OAuth token ciphertext. Owner UI uses the authenticated Edge Function status response instead of direct table access.
