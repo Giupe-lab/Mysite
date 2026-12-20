@@ -1,3 +1,4 @@
+import { getGoogleAccessToken, googleFreeBusy } from "../_shared/google-calendar.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -77,6 +78,15 @@ Deno.serve(async (req: Request) => {
     const { data: conflicts, error: conflictError } = await admin.from("appointments").select("id").eq("business_id", business.id).eq("staff_id", staff_id).neq("status", "cancelled").lt("starts_at", end.toISOString()).gt("ends_at", start.toISOString()).limit(1);
     if (conflictError) throw conflictError;
     if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
+    const {data:googleConnection,error:googleConnectionError}=await admin.from("google_calendar_connections").select("calendar_id,sync_inbound,status").eq("business_id",business.id).maybeSingle();
+    if(googleConnectionError)throw googleConnectionError;
+    if(googleConnection?.sync_inbound&&googleConnection.status==="connected"){
+      const googleAuth=await getGoogleAccessToken(admin,business.id);
+      if(googleAuth){
+        const busy=await googleFreeBusy(googleAuth.accessToken,googleConnection.calendar_id||"primary",start.toISOString(),end.toISOString(),tz);
+        if(busy.some((slot)=>new Date(slot.starts_at)<end&&new Date(slot.ends_at)>start))return reply({error:"This time is already occupied in the connected Google Calendar. Please choose another slot."},409);
+      }
+    }
 
     const paymentMode = business.payment_mode || "none";
     const paymentBase = String(business.public_base_url || Deno.env.get("BOOKLY_PUBLIC_URL") || "").replace(/\/+$/, "");
