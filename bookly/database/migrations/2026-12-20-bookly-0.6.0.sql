@@ -56,6 +56,7 @@ create table if not exists bookly_pro.notification_outbox (
  scheduled_at timestamptz not null,
  status text not null default 'pending' check(status in ('pending','sending','sent','failed','cancelled')),
  attempts integer not null default 0,
+ claimed_at timestamptz,
  sent_at timestamptz,
  last_error text,
  created_at timestamptz not null default now(),
@@ -93,13 +94,13 @@ begin
      (new.business_id,new.id,'reminder_24h',new.starts_at-interval '24 hours','pending'),
      (new.business_id,new.id,'reminder_2h',new.starts_at-interval '2 hours','pending')
    on conflict(appointment_id,notification_type) do update
-     set scheduled_at=excluded.scheduled_at,status='pending',attempts=0,sent_at=null,last_error=null
+     set scheduled_at=excluded.scheduled_at,status='pending',attempts=0,sent_at=null,claimed_at=null,last_error=null
      where bookly_pro.notification_outbox.status <> 'sent' or old.starts_at is distinct from new.starts_at;
    update bookly_pro.notification_outbox set status='cancelled'
      where appointment_id=new.id and status='pending'
        and scheduled_at <= now();
  else
-   update bookly_pro.notification_outbox set status='cancelled'
+   update bookly_pro.notification_outbox set status='cancelled',claimed_at=null
      where appointment_id=new.id and status in ('pending','sending');
  end if;
  return new;
