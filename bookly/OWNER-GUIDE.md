@@ -31,7 +31,7 @@ Choose one payment policy:
 - **Require full payment:** customers pay the service price through Stripe Checkout before the appointment is confirmed.
 - **Require deposit:** customers pay the configured percentage before confirmation.
 
-The Payments tab lists Stripe-confirmed transactions. Stripe API keys and webhook signing secrets are configured in the Supabase project, never in the browser. Use Stripe test mode first. Refunds are handled manually in the Stripe Dashboard; BOOKLY does not automatically refund cancelled appointments.
+The Payments tab lists Stripe-confirmed transactions. Stripe API keys and webhook signing secrets are configured in the Supabase project, never in the browser. Use Stripe test mode first. Refunds are initiated manually in the Stripe Dashboard; signed `charge.refunded` webhooks update the payment ledger as refunded or partially refunded. BOOKLY does not automatically refund cancelled appointments.
 
 Set the customer change deadline in hours. For example, 24 means customers can reschedule or cancel online until 24 hours before the appointment. After that they must contact the business.
 
