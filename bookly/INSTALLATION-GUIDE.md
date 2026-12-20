@@ -12,7 +12,7 @@ Prepare:
 - Static web hosting with HTTPS and a domain/subdomain.
 - Access to Supabase project settings and SQL Editor.
 - A Supabase project URL and publishable key.
-- A Resend account and a sender domain controlled by the buyer.
+- Optional: a Resend account and a sender domain controlled by the buyer, if appointment emails and reminders are wanted.
 - A modern browser.
 
 Do not install BOOKLY PRO into a Supabase project containing unrelated applications or customer data. Do not use the seller's demo/development project for real bookings.
@@ -88,14 +88,14 @@ The Edge Functions use Supabase's server-provided project environment and server
 
 ## 5. Configure appointment email notifications (Resend)
 
-Appointment emails are sent by the Supabase Edge Functions through the buyer's own Resend account.
+Appointment emails are optional. If enabled, they are sent by the Supabase Edge Functions through the buyer's own Resend account. Core booking and appointment management continue to work without Resend; notification delivery must be configured and tested before relying on email.
 
 1. Create or sign in to the buyer's Resend account.
 2. Add a domain or subdomain that the buyer controls.
 3. Add the DNS records Resend provides (typically SPF/DKIM) at the domain's DNS host.
 4. Wait until Resend reports the domain as verified.
 5. Create a Resend API key with email-sending permission and copy it securely.
-6. In Supabase Dashboard → Edge Functions → Secrets, add:
+6. If the buyer wants appointment notifications, in Supabase Dashboard → Edge Functions → Secrets, add:
 
 | Secret name | Value |
 |---|---|
@@ -126,14 +126,14 @@ BOOKLY does not store card details. Stripe hosts the checkout page. Refunds are 
 
 ## 7. Configure automatic email reminders
 
-1. Ensure Resend API key and verified sender are configured as described in the email section.
-2. In Supabase Dashboard → Integrations/Database Extensions, enable `pg_cron`, `pg_net` and Vault.
+1. If automatic reminders are wanted, ensure the Resend API key and verified sender are configured as described in the email section.
+2. Only if automatic reminders or Google Calendar queue sync are wanted, in Supabase Dashboard → Integrations/Database Extensions, enable `pg_cron`, `pg_net` and Vault.
 3. Edit `database/scheduling.sql`: replace the project URL and publishable key placeholders. The script generates a random bearer token inside Vault and installs both scheduled jobs. No `BOOKLY_CRON_SECRET` Edge Function secret is required.
 4. Run the scheduling SQL once in SQL Editor.
 5. Confirm both `bookly-reminders-every-five-minutes` and `bookly-google-calendar-sync-every-five-minutes` jobs are active in Supabase Cron.
 6. Create a test appointment far enough in the future to exercise the reminder queue, then test the worker and email delivery. The worker retries transient failures up to five times.
 
-The reminder worker sends 24-hour and 2-hour emails. If an appointment is cancelled, pending reminders are cancelled. Rescheduling recalculates future reminder times.
+When configured, the reminder worker sends 24-hour and 2-hour emails. If an appointment is cancelled, pending reminders are cancelled. Rescheduling recalculates future reminder times.
 
 ## 8. Configure Google Calendar
 
