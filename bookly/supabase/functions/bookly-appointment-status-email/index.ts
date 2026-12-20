@@ -60,6 +60,19 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Not authorized." }, 403);
     }
 
+    if (status === "cancelled") {
+      const { data: pendingPayments, error: paymentLookupError } = await admin.from("payments").select("id,stripe_checkout_session_id").eq("appointment_id", appointment.id).eq("status", "pending");
+      if (paymentLookupError) throw paymentLookupError;
+      const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      for (const payment of pendingPayments || []) {
+        if (stripeKey && payment.stripe_checkout_session_id) {
+          const expired = await fetch("https://api.stripe.com/v1/checkout/sessions/" + payment.stripe_checkout_session_id + "/expire", { method: "POST", headers: { Authorization: "Bearer " + stripeKey } });
+          if (!expired.ok) console.error("Could not expire pending Stripe checkout", expired.status);
+        }
+        await admin.from("payments").update({ status: "expired", updated_at: new Date().toISOString() }).eq("id", payment.id).eq("status", "pending");
+      }
+    }
+
     const [{ data: customer }, { data: service }, { data: staff }] = await Promise.all([
       admin.from("customers").select("full_name,email").eq("id", appointment.customer_id).maybeSingle(),
       admin.from("services").select("name").eq("id", appointment.service_id).maybeSingle(),
