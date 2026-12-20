@@ -291,4 +291,13 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Deno type-check succeeded for all seven Supabase Edge Functions.
 - [x] Inline browser JavaScript validation succeeded for admin.html, booking.html, customer.html, index.html and the product landing page.
 - [x] GitHub Actions release packaging completed successfully for the 0.6.0 source set; the build artifact is retained in Actions for 14 days.
-- [x] Final source and documentation snapshot, including the customer portal concurrency guard and complete package file map, packaged successfully in GitHub Actions run `50665844278` (run 182); archive integrity test passed. The final handoff includes the verified ZIP checksum.
+- [x] Final executable source snapshot, including team-schedule replacement safety, payment URL preflight and customer portal availability refresh, passed GitHub Actions run `50666010753` (run 186): all seven Edge Functions passed Deno type-checking, all inline browser scripts passed syntax validation, and the distributable ZIP was created.
+
+
+### Final source validation — 2026-12-20
+
+- [x] Release build commit: `7a7c08d38fffb729efa5186ce8b9fc5e4d2d6463`.
+- [x] Deno type-check passed for all seven Edge Functions.
+- [x] Browser JavaScript syntax validation passed for admin, booking, customer portal, demo and product landing pages.
+- [x] Source archive created successfully; the downloaded archive is independently integrity-tested before delivery.
+- [ ] Dedicated Supabase migration, Stripe test checkout/webhook, Resend reminders and real customer portal transactions remain buyer-environment go-live tests, not source-build failures.
