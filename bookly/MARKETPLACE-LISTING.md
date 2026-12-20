@@ -27,7 +27,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Public customer booking request form; customers book as guests without creating an account
 - Automatic email to customer and business when a booking request is submitted
 - Automatic customer email when the owner confirms or cancels an appointment
-- Stripe Checkout for full payment or a configurable deposit, with signature-verified webhooks and a payment ledger
+- Stripe Checkout for full payment or a configurable deposit, with signature-verified webhooks, refund-status synchronization and a payment ledger
 - Customer self-service portal with secure high-entropy links to view, reschedule or cancel appointments
 - Scheduled 24-hour and 2-hour email reminders with retry handling
 - Server-side validation of service, opening hours, blocked periods and slot conflicts, plus database-level overlap protection
