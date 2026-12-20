@@ -255,7 +255,7 @@ Supabase reports leaked-password protection disabled in the shared development p
 ### Implemented in source
 - [x] Added the 0.6.0 database migration for payment records, Stripe webhook idempotency, high-entropy customer management tokens, notification outbox, payment policy and cancellation deadline.
 - [x] Added Stripe Checkout session creation for full payment or configurable deposit; card data remains on Stripe-hosted Checkout and is not stored by BOOKLY.
-- [x] Added signed Stripe webhook verification (timestamp tolerance and HMAC-SHA256), amount/currency matching, payment ledger updates and appointment confirmation only after payment is confirmed.
+- [x] Added signed Stripe webhook verification (timestamp tolerance and HMAC-SHA256), amount/currency matching, payment ledger updates, appointment confirmation only after payment is confirmed, and full/partial refund status synchronization from `charge.refunded`.
 - [x] Added a token-protected customer portal to view appointment details, pay outstanding reservations, reschedule to validated available times or cancel within the business change deadline.
 - [x] Added 24-hour and 2-hour reminder queue entries on appointment confirmation; reminders are cancelled on cancellation and recalculated on rescheduling.
 - [x] Added a scheduled reminder worker with a separate cron secret, concurrent claim protection, stale-claim recovery and up to five retries.
@@ -277,10 +277,18 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Inline browser JavaScript parsed successfully for admin.html, booking.html and customer.html after the latest UI changes.
 - [x] Public booking page now displays the configured full-payment/deposit policy and redirects payment-required bookings to Checkout.
 - [x] Build pipeline was extended to type-check every Edge Function with Deno and validate inline JavaScript before packaging.
-- [ ] The first Deno CI run found a strict TypeScript optional-value issue in customer rescheduling; it was corrected in commit `7f552a8a3988f01a7be33af01199a39302aad4ce`. The follow-up CI run is pending and must pass before ZIP release.
+- [x] The first Deno CI run found a strict TypeScript optional-value issue in customer rescheduling; it was corrected in commit `7f552a8a3988f01a7be33af01199a39302aad4ce`. Follow-up GitHub Actions run `50665609509` completed successfully: all seven Edge Functions passed Deno type-checking, all inline browser scripts passed syntax validation, and the distributable ZIP was created.
 - [ ] Stripe test-mode payment and webhook round-trip have not been run: no Stripe credentials or dedicated BOOKLY project were provisioned.
 - [ ] Customer portal live view/reschedule/cancel has not been run against the 0.6.0 database migration.
 - [ ] Resend 24-hour/2-hour reminder delivery and the scheduled Cron worker have not been activated; no buyer email or cron secrets were added.
 - [ ] Production live payments, real refunds and provider compliance settings must be validated by the buyer on their own Stripe account.
 
 **Release decision:** BOOKLY PRO 0.6.0-rc1 now contains the complete source workflows for Stripe full/deposit payments, customer self-service and scheduled email reminders. It is not yet a production-activated installation or certified release. Apply the migration and configure providers only on a dedicated BOOKLY Supabase project, then complete the live Stripe, portal and reminder tests before accepting real customer bookings.
+
+
+### CI confirmation — 2026-12-20
+
+- [x] Deno type-check succeeded for all seven Supabase Edge Functions.
+- [x] Inline browser JavaScript validation succeeded for admin.html, booking.html, customer.html, index.html and the product landing page.
+- [x] GitHub Actions release packaging completed successfully for the 0.6.0 source set; the build artifact is retained in Actions for 14 days.
+- [ ] The final documentation-only commits after that successful build are being packaged by a subsequent Actions run. They do not change executable source.
