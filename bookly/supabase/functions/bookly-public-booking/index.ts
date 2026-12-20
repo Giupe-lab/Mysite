@@ -76,11 +76,23 @@ Deno.serve(async (req: Request) => {
     if (conflictError) throw conflictError;
     if (conflicts?.length) return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
 
-    const { data: customer, error: customerError } = await admin.from("customers").insert({ business_id: business.id, full_name: full_name.trim(), email: email.trim().toLowerCase(), phone: phone?.trim() || null }).select("id").single();
-    if (customerError) throw customerError;
-    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customer.id, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "confirmed", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
+    const normalizedEmail = email.trim().toLowerCase();
+    const { data: existingCustomer, error: customerLookupError } = await admin.from("customers").select("id").eq("business_id", business.id).ilike("email", normalizedEmail).order("created_at", { ascending: true }).limit(1).maybeSingle();
+    if (customerLookupError) throw customerLookupError;
+    let customerId = existingCustomer?.id;
+    let createdCustomer = false;
+    if (customerId) {
+      const { error: customerUpdateError } = await admin.from("customers").update({ full_name: full_name.trim(), phone: phone?.trim() || null }).eq("id", customerId).eq("business_id", business.id);
+      if (customerUpdateError) throw customerUpdateError;
+    } else {
+      const { data: customer, error: customerError } = await admin.from("customers").insert({ business_id: business.id, full_name: full_name.trim(), email: normalizedEmail, phone: phone?.trim() || null }).select("id").single();
+      if (customerError) throw customerError;
+      customerId = customer.id;
+      createdCustomer = true;
+    }
+    const { data: appointment, error: appointmentError } = await admin.from("appointments").insert({ business_id: business.id, service_id, staff_id, customer_id: customerId, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "confirmed", customer_note: customer_note?.trim() || null }).select("id,starts_at,ends_at,status").single();
     if (appointmentError) {
-      await admin.from("customers").delete().eq("id", customer.id).eq("business_id", business.id);
+      if (createdCustomer) await admin.from("customers").delete().eq("id", customerId).eq("business_id", business.id);
       if (appointmentError.code === "23P01") return reply({ error: "This time has just been booked. Please choose another slot." }, 409);
       throw appointmentError;
     }
