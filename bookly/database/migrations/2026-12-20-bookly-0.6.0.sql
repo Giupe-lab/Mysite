@@ -87,8 +87,13 @@ grant all on bookly_pro.payments,bookly_pro.customer_manage_tokens,bookly_pro.no
 grant usage on schema bookly_pro to service_role;
 
 create or replace function bookly_pro.sync_appointment_reminders()
-returns trigger language plpgsql security definer set search_path=pg_catalog,bookly_pro as $$
+returns trigger language plpgsql security definer set search_path=pg_catalog,bookly_pro as $
+declare
+ rescheduled boolean := false;
 begin
+ if TG_OP = 'UPDATE' then
+   rescheduled := old.starts_at is distinct from new.starts_at;
+ end if;
  if new.status = 'confirmed' then
    insert into bookly_pro.notification_outbox(business_id,appointment_id,notification_type,scheduled_at,status)
    values
@@ -96,7 +101,7 @@ begin
      (new.business_id,new.id,'reminder_2h',new.starts_at-interval '2 hours','pending')
    on conflict(appointment_id,notification_type) do update
      set scheduled_at=excluded.scheduled_at,status='pending',attempts=0,sent_at=null,claimed_at=null,last_error=null
-     where bookly_pro.notification_outbox.status <> 'sent' or old.starts_at is distinct from new.starts_at;
+     where bookly_pro.notification_outbox.status <> 'sent' or rescheduled;
    update bookly_pro.notification_outbox set status='cancelled'
      where appointment_id=new.id and status='pending'
        and scheduled_at <= now();
