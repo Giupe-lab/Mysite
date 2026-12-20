@@ -5,9 +5,11 @@ const hash=async(v:string)=>{const d=await crypto.subtle.digest("SHA-256",new Te
 const token=()=>{const b=new Uint8Array(32);crypto.getRandomValues(b);return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
- const cron=Deno.env.get("BOOKLY_CRON_SECRET")||"",auth=req.headers.get("Authorization")||"";if(!cron||auth!=="Bearer "+cron)return reply({error:"Unauthorized"},401);
  try{
   const url=Deno.env.get("SUPABASE_URL")||"",key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"",db=createClient(url,key,{db:{schema:"bookly_pro"},auth:{persistSession:false,autoRefreshToken:false}});
+  const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const {data:authorized,error:authError}=await db.rpc("verify_cron_secret",{p_token:bearer});
+  if(authError||authorized!==true)return reply({error:"Unauthorized"},401);
   const now=new Date().toISOString(),stale=new Date(Date.now()-10*60000).toISOString();
   const {data:due,error}=await db.from("notification_outbox").select("id,business_id,appointment_id,notification_type,attempts,status").lte("scheduled_at",now).or("status.eq.pending,and(status.eq.sending,claimed_at.lt."+stale+")").order("scheduled_at").limit(50);if(error)throw error;
   let sent=0,failed=0;
