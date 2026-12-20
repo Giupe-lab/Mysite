@@ -7,7 +7,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
   const url=Deno.env.get("SUPABASE_URL")||"",key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||Deno.env.get("SUPABASE_SECRET_KEY")||"",db=createClient(url,key,{db:{schema:"bookly_pro"},auth:{persistSession:false,autoRefreshToken:false}});
-  const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const bearer=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   const {data:authorized,error:authError}=await db.rpc("verify_cron_secret",{p_token:bearer});
   if(authError||authorized!==true)return reply({error:"Unauthorized"},401);
   const now=new Date().toISOString(),stale=new Date(Date.now()-10*60000).toISOString();
