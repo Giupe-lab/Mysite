@@ -16,6 +16,28 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Functions
+        run: |
+          for f in bookly/supabase/functions/*/index.ts; do
+            echo "Checking $f"
+            deno check "$f"
+          done
+      - name: Validate inline browser JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const files = ['bookly/admin.html','bookly/booking.html','bookly/customer.html','bookly/index.html','bookly-product/index.html'];
+          for (const file of files) {
+            const html = fs.readFileSync(file, 'utf8');
+            const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+            for (const script of scripts) new Function(script);
+            console.log('Validated', file, scripts.length, 'inline scripts');
+          }
+          NODE
       - name: Create distributable archive
         run: |
           zip -r BOOKLY_PRO_source.zip bookly -x "bookly/config.js"
