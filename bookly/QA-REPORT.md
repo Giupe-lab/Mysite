@@ -312,12 +312,29 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [x] Added Google FreeBusy checks to the public catalogue and repeated the check server-side when a customer submits a booking.
 - [x] Added owner Settings controls to connect/reconnect and disconnect Google Calendar.
 - [x] Updated README, installation guide, owner guide and marketplace listing for the 0.7.0 candidate.
-- [ ] Google Cloud OAuth consent, real OAuth callback, refresh-token renewal/revocation, Calendar event writes/deletes, FreeBusy behavior, timezone edge cases and scheduled worker have **not** been exercised against a real Google account.
-- [ ] Supabase 0.7.0 migration has **not** been applied to any database. The shared `Trading Journal` project was not accessed or changed.
+- [ ] Google Cloud OAuth consent, real OAuth callback, refresh-token renewal/revocation, Calendar event writes/deletes, FreeBusy behavior and timezone edge cases have **not** been exercised against a real Google account.
+- [x] Supabase 0.6.0, 0.7.0 and 0.7.1 migrations have been applied to the existing ORVEX ERP Supabase project, strictly within the isolated `bookly_pro` schema. The original BOOKLY base schema was already present; all BOOKLY tables remain empty. No ORVEX ERP application tables were changed, and the shared `Trading Journal` project was not accessed or changed.
 - [ ] Google OAuth credentials and the token encryption key have not been created or stored for any installation. The buyer/operator must configure them as documented.
 - [x] GitHub Actions release build run 206 completed successfully after the TypeScript annotation fix: Deno type-check passed for all Edge Functions, inline browser JavaScript validation passed, and the distributable archive was created. The OAuth scope was subsequently narrowed to `calendar.events.owned` plus `calendar.freebusy` (a string-only scope change).
 - [ ] The downloadable source ZIP must be regenerated from the latest GitHub `main` source before marketplace upload.
 
-**Release decision:** Google Calendar is now implemented in source as an optional 0.7.0 release-candidate integration, but it is not deployed or end-to-end certified. Do not describe Google Calendar as operational on the live demo or as tested with real Google credentials. BOOKLY PRO remains a release candidate pending Deno/type-check confirmation, clean-install migration testing, OAuth/Calendar integration tests, the Stripe/email buyer-installation checks and a regenerated archive.
+**Release decision:** Google Calendar is implemented in source and its OAuth/sync functions are deployed to the demo backend, but real Google OAuth and Calendar API operations are not yet configured or end-to-end certified. The demo backend now runs in the isolated `bookly_pro` schema of the ORVEX ERP project; it is not a dedicated production customer project. BOOKLY PRO remains a release candidate pending real Google OAuth/Calendar tests, buyer-side Stripe and email configuration, clean-install testing and a regenerated archive.
 
 - [x] Browser inline JavaScript in the current `admin.html` and `booking.html` was independently syntax-checked after the integration changes; both scripts parsed successfully.
+
+
+## Demo backend deployment — 2026-12-20 (BOOKLY 0.7.1-rc1)
+
+- [x] Confirmed the ORVEX ERP Supabase project already contained the BOOKLY base schema in `bookly_pro`; all eight base tables had zero rows.
+- [x] Applied the 0.6.0 payment/customer-portal/reminder migration.
+- [x] Applied the 0.7.0 Google Calendar connection/sync-queue migration.
+- [x] Applied the 0.7.1 Vault-backed cron authentication migration.
+- [x] Deployed all nine BOOKLY production Edge Functions. All report ACTIVE; JWT verification is enabled only for the authenticated appointment-status email endpoint.
+- [x] Connected the public BOOKLY `config.js` to the ORVEX ERP project URL and its publishable key. No service-role key or other secret is exposed in the browser config.
+- [x] Enabled pg_cron and pg_net; Vault was already installed. Created the reminder and Google Calendar sync jobs, both active on a five-minute schedule.
+- [x] Stored the project URL, publishable key and random cron bearer token in Supabase Vault.
+- [x] Invoked both scheduled workers through pg_net. Google sync returned HTTP 200 with `processed: 0, failed: 0`; reminders returned HTTP 200 with `processed: 0, sent: 0, failed: 0`. This is the expected result while no appointments exist.
+- [x] Confirmed the Vault token verification function returns true for the stored token and the worker endpoints accept the Vault-signed cron request.
+- [ ] Google OAuth client ID/secret and token encryption key have not been configured; real Google account connection remains pending.
+- [ ] Resend and Stripe production secrets have not been configured in this project. Payment and production email delivery remain buyer/provider setup tasks.
+- [ ] Supabase issue scan still reports existing ORVEX project-level warnings (Auth leaked-password protection disabled, existing public SECURITY DEFINER RPCs, and btree_gist in public). These predate BOOKLY deployment and were not changed because they belong to the ORVEX ERP project, not the BOOKLY schema.
