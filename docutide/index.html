@@ -68,6 +68,7 @@
     if(/(^|\.)codester\.com\/items\//i.test(href)){
       window.gtag('event','codester_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
+    if(/^https?:\/\/docutide-pro\.ethiodeploy\.(?:app|xyz)(?:[/?#]|$)/i.test(href)){window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});return;}
     if(/\/(crm|erp)\/demo\.html(?:[?#]|$)/i.test(href)){
       window.gtag('event','demo_click',{product:PRODUCT,destination:href,transport_type:'beacon'});
     }
