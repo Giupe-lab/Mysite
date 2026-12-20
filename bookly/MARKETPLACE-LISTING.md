@@ -59,7 +59,7 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Token-protected customer portal and Stripe Checkout Edge Function sources
 - Signed Stripe webhook and scheduled reminder worker
 - Authenticated appointment status email Edge Function
-- 0.6.0 and 0.7.0 database migrations and Vault-backed reminder/Google sync scheduling SQL
+- 0.6.0, 0.7.0, 0.7.1 and 0.7.2 database migrations and Vault-backed reminder/Google sync scheduling SQL
 - Google Calendar OAuth and sync Edge Function sources plus shared token encryption helper
 - Configuration example
 - Installation and deployment guide
