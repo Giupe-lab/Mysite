@@ -25,6 +25,9 @@ Deno.serve(async(req:Request)=>{
    const encrypted=await encryptRefreshToken(tokens.refresh_token);
    const {error:saveError}=await db.from("google_calendar_connections").upsert({business_id:stateRow.business_id,owner_user_id:stateRow.owner_user_id,calendar_id:"primary",calendar_name:"Primary calendar",refresh_token_ciphertext:encrypted.ciphertext,refresh_token_iv:encrypted.iv,status:"connected",sync_inbound:true,sync_outbound:true,last_error:null,updated_at:new Date().toISOString()},{onConflict:"business_id"});
    if(saveError)throw saveError;
+   const {data:upcoming,error:upcomingError}=await db.from("appointments").select("id,business_id").eq("business_id",stateRow.business_id).eq("status","confirmed").gt("ends_at",new Date().toISOString()).limit(250);
+   if(upcomingError)throw upcomingError;
+   if(upcoming?.length){const jobs=upcoming.map((a:any)=>({business_id:a.business_id,appointment_id:a.id,operation:"upsert"}));const {error:queueError}=await db.from("google_calendar_sync_queue").upsert(jobs,{onConflict:"appointment_id"});if(queueError)throw queueError;}
    return finish("connected");
   }catch(e){console.error("Google OAuth callback failed",e);return finish("error")}
  }
