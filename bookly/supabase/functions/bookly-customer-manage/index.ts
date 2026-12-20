@@ -26,14 +26,14 @@ Deno.serve(async(req:Request)=>{
   if(te||!tokenRow||tokenRow.revoked_at||new Date(tokenRow.expires_at)<=new Date())return reply({error:"This customer link has expired or is no longer valid."},404);
   const {data:a,error:ae}=await db.from("appointments").select("id,business_id,service_id,staff_id,customer_id,starts_at,ends_at,status,customer_note").eq("id",tokenRow.appointment_id).maybeSingle();if(ae||!a)return reply({error:"Appointment not found."},404);
   const [{data:b},{data:c},{data:s},{data:st},{data:pay}]=await Promise.all([
-   db.from("businesses").select("name,slug,timezone,currency,customer_cancellation_notice_hours").eq("id",a.business_id).single(),
+   db.from("businesses").select("name,slug,timezone,currency,payment_mode,deposit_percent,customer_cancellation_notice_hours").eq("id",a.business_id).single(),
    db.from("customers").select("full_name,email,phone").eq("id",a.customer_id).single(),
    db.from("services").select("name,duration_minutes,price").eq("id",a.service_id).single(),
    db.from("staff").select("display_name").eq("id",a.staff_id).single(),
    db.from("payments").select("status,amount_cents,currency,payment_type").eq("appointment_id",a.id).order("created_at",{ascending:false}).limit(1).maybeSingle()
   ]);
   if(!b||!c||!s)return reply({error:"Appointment details are unavailable."},404);
-  if(req.method==="GET")return reply({appointment:{id:a.id,status:a.status,starts_at:a.starts_at,ends_at:a.ends_at,customer_note:a.customer_note,service_id:a.service_id,staff_id:a.staff_id},business:{name:b.name,slug:b.slug,timezone:b.timezone,currency:b.currency,cancellation_notice_hours:b.customer_cancellation_notice_hours},customer:{name:c.full_name,email:c.email},service:s,staff:st,payment:pay||null});
+  if(req.method==="GET")return reply({appointment:{id:a.id,status:a.status,starts_at:a.starts_at,ends_at:a.ends_at,customer_note:a.customer_note,service_id:a.service_id,staff_id:a.staff_id},business:{name:b.name,slug:b.slug,timezone:b.timezone,currency:b.currency,payment_mode:b.payment_mode,deposit_percent:b.deposit_percent,cancellation_notice_hours:b.customer_cancellation_notice_hours},customer:{name:c.full_name,email:c.email},service:s,staff:st,payment:pay||null});
   const action=String(body.action||"");if(!["cancel","reschedule"].includes(action))return reply({error:"Unsupported action."},400);
   if(!["confirmed","pending_payment"].includes(a.status))return reply({error:"This appointment can no longer be changed."},409);
   const hours=Number(b.customer_cancellation_notice_hours??24),deadline=new Date(new Date(a.starts_at).getTime()-hours*3600000);
