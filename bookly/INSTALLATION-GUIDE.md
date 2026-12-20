@@ -111,12 +111,12 @@ Appointment emails are sent by the Supabase Edge Functions through the buyer's o
 2. In Stripe Dashboard → Developers → API keys, copy the secret key (use a test key during testing).
 3. In Supabase Dashboard → Edge Functions → Secrets, set `STRIPE_SECRET_KEY`.
 4. Add a webhook endpoint: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-stripe-webhook`.
-5. Subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`.
+5. Subscribe to `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed`, and `charge.refunded`.
 6. Copy the webhook signing secret (`whsec_...`) to Supabase as `STRIPE_WEBHOOK_SECRET`.
 7. In BOOKLY Settings → Business profile, choose No online payment, Require full payment or Require deposit; set the deposit percentage and public website base URL.
 8. Test a complete checkout using Stripe test mode and test card details. Confirm the webhook marks the payment paid and appointment confirmed before enabling live keys.
 
-BOOKLY does not store card details. Stripe hosts the checkout page. Refunds are not automatic: the operator handles refunds in Stripe and contacts the customer. A payment received after an appointment was already cancelled is flagged for owner review.
+BOOKLY does not store card details. Stripe hosts the checkout page. Refunds are initiated manually in Stripe; signed `charge.refunded` webhooks update the payment ledger as refunded or partially refunded. A payment received after an appointment was already cancelled is flagged for owner review.
 
 ## 7. Configure automatic email reminders
 
