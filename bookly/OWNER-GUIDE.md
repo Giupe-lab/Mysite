@@ -10,7 +10,7 @@ Use Create account for the first owner account on a fresh installation. Use Forg
 
 ## 2. Dashboard
 
-The overview shows upcoming appointments, any pending items, the number of active services and a short list of the next appointments.
+The overview shows upcoming appointments, today's appointments, pending items, active services and the combined value of confirmed and completed bookings. This value is an appointment total, not a payment ledger or proof of money collected.
 
 Use the navigation to open the booking register, services, team members and business profile.
 
@@ -52,18 +52,21 @@ The end time must be later than the start time. A blocked period is excluded fro
 
 ## 8. Booking register and appointment requests
 
-Customers submit requests from the public booking page without creating an account. Each request is saved as a pending appointment.
+Customers book from the public booking page without creating an account. When a slot passes server-side validation and is saved successfully, it is automatically confirmed. The database prevents overlapping appointments for the same team member.
 
-In Booking register, review the customer, service, team member and requested time. Use the available action to confirm or cancel the request.
+In Booking register, review the customer, service, team member and appointment time. Depending on the current status, you can confirm a pending request, complete an appointment, mark a no-show or cancel an active appointment.
 
-- **Pending:** received and awaiting the business's decision.
-- **Confirmed:** accepted by the business.
-- **Cancelled:** no longer active; cancelled time can become available again.
-- **Completed / No-show:** appointment outcome statuses supported by the database.
+- **Confirmed:** the slot was validated and reserved automatically, or a pending request was accepted by the owner.
+- **Completed:** the appointment took place.
+- **No-show:** the customer did not attend.
+- **Cancelled:** no longer active; the time can become available again.
+- **Pending:** reserved for workflows that require manual review; the current public booking flow confirms valid bookings automatically.
 
-A customer request is not confirmed until the business confirms it. Contact the customer if additional information is needed.
+## 9. Customer directory and exports
 
-## 9. Customer-facing booking page
+Open Customers to search customer records by name, email or phone. The directory shows booking counts and the most recent appointment recorded for each customer. Use Export CSV to download customer details and booking counts. The Booking register also has an Export CSV action for appointment records. Store and handle exported personal data securely and follow your privacy and retention obligations.
+
+## 10. Customer-facing booking page
 
 The public URL follows this format:
 
@@ -73,7 +76,7 @@ Customers choose an active service, an active team member, a date and an availab
 
 Share the public URL only after checking services, staff and opening hours.
 
-## 10. Email notifications
+## 11. Email notifications
 
 BOOKLY sends an appointment-confirmation email to the customer and a new confirmed-booking alert to the business notification email. The owner can later cancel the appointment; the customer then receives a cancellation email.
 
@@ -81,15 +84,16 @@ Email delivery requires the owner/operator to configure Resend and a verified se
 
 If an email is not delivered, first check the booking register to see whether the appointment was saved. Then check Resend and Supabase function logs. Email failure does not necessarily mean the booking itself failed.
 
-## 11. Recommended daily routine
+## 12. Recommended daily routine
 
-1. Review pending requests.
-2. Confirm or cancel each request after checking availability.
-3. Keep services, prices, durations and staff status current.
-4. Update opening hours and blocked periods before holidays or absences.
+1. Review today's and upcoming appointments.
+2. Keep services, prices, durations and staff status current.
+3. Update opening hours and blocked periods before holidays or absences.
+4. Mark attended appointments as completed and missed appointments as no-show.
 5. Monitor the business notification mailbox.
-6. Periodically review database backups and account access.
+6. Export customer or booking CSV files when needed and store them securely.
+7. Periodically review database backups and account access.
 
-## 12. Product limitations
+## 13. Product limitations
 
 The current release does not include online payments, SMS notifications, Google Calendar synchronization, recurring appointments or native mobile apps.
