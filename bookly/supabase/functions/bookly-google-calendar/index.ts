@@ -1,4 +1,4 @@
-import { serviceDb, encryptRefreshToken } from "../_shared/google-calendar.ts";
+import { serviceDb, encryptRefreshToken, decryptRefreshToken } from "../_shared/google-calendar.ts";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
 const hash=async(v:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
@@ -52,6 +52,11 @@ Deno.serve(async(req:Request)=>{
    return reply({connected:!!connection,connection});
   }
   if(action==="disconnect"){
+   const {data:connection,error:lookupError}=await db.from("google_calendar_connections").select("refresh_token_ciphertext,refresh_token_iv").eq("business_id",business.id).eq("owner_user_id",user.id).maybeSingle();
+   if(lookupError)throw lookupError;
+   if(connection){
+    try{const refresh=await decryptRefreshToken(connection.refresh_token_ciphertext,connection.refresh_token_iv);await fetch("https://oauth2.googleapis.com/revoke",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({token:refresh})});}catch(revokeError){console.warn("Google token revocation could not be confirmed; local connection will still be removed",revokeError)}
+   }
    const {error}=await db.from("google_calendar_connections").delete().eq("business_id",business.id).eq("owner_user_id",user.id);
    if(error)throw error;
    return reply({ok:true});
