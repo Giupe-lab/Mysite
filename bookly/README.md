@@ -3,10 +3,10 @@
 BOOKLY PRO is a responsive, self-hosted appointment booking application for independent professionals and small businesses.
 
 ## Release status
-- Candidate: 0.6.0-rc1
-- The 0.6.0 source adds Stripe Checkout, a token-based customer portal and scheduled email reminders. Apply the 0.6.0 migration only to a dedicated BOOKLY project; the shared demo project has intentionally not been migrated or had Stripe credentials added. A live guest booking and customer confirmation email were user-tested on 2026-12-15. Clean-install authentication and production email delivery to arbitrary recipients still require buyer-side validation. See `QA-REPORT.md`.
-- The distributable ZIP excludes the live `config.js` and includes the base schema, 0.6.0 migration, scheduling SQL, seven production Edge Functions, customer portal, configuration template and setup documentation.
-- Candidate validation includes prior owner-vs-other-user RLS checks, source-level syntax checks and deployment configuration review. Stripe live-mode payments, real email reminders and the 0.6.0 customer portal still require a dedicated buyer/test project and provider credentials.
+- Candidate: 0.7.0-rc1
+- The 0.7.0 source adds Google Calendar OAuth, queued appointment-event synchronization and external busy-time checks alongside the 0.6.0 Stripe Checkout, customer portal and email reminders. Apply the 0.6.0 migration only to a dedicated BOOKLY project; the shared demo project has intentionally not been migrated or had Stripe credentials added. A live guest booking and customer confirmation email were user-tested on 2026-12-15. Clean-install authentication and production email delivery to arbitrary recipients still require buyer-side validation. See `QA-REPORT.md`.
+- The distributable ZIP excludes the live `config.js` and includes the base schema, 0.6.0 migration, scheduling SQL, nine production Edge Functions, customer portal, configuration template and setup documentation.
+- Candidate validation includes prior owner-vs-other-user RLS checks, source-level syntax checks and deployment configuration review. Google OAuth, Calendar API calls, queue processing, Stripe live-mode payments, real email reminders and the customer portal still require a dedicated buyer/test project and provider credentials.
 - This is still a release candidate, not yet an approved commercial release; see the remaining release gates.
 - Buyer-facing installation, owner and email guides are included in this package. The live guest booking and customer test-email path passed on 2026-12-15; clean-install Auth checks, genuine marketplace screenshots and production sender-domain setup remain outstanding. Complete the release checklist in `MARKETPLACE-LISTING.md` before submitting it to a marketplace.
 
@@ -37,7 +37,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Customer and business booking emails, paid-booking confirmation and cancellation/reschedule notices through Resend
 - Token-protected customer portal to view, reschedule or cancel appointments without creating an account
 - Stripe Checkout for full payment or configurable deposits, with signed webhooks, refund-status synchronization and a payment ledger
-- Automatic 24-hour and 2-hour email reminders through Supabase Cron, pg_net and Resend
+- Automatic 24-hour and 2-hour email reminders through Supabase Cron, pg_net and Resend\n- Google Calendar connection using server-side OAuth with encrypted refresh-token storage\n- Confirmed BOOKLY appointments are created/updated in the connected primary Google Calendar; cancellations remove the corresponding BOOKLY event\n- Existing Google Calendar busy periods are checked both in public slot display and server-side booking validation\n- Google Calendar sync queue with retries, processed by Supabase Cron; BOOKLY remains the source of truth for appointment status
 - Server-side validation of services, team member, schedule and overlapping bookings; payment-free slots are confirmed automatically, while payment-required slots are held until Stripe confirms payment
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
@@ -48,7 +48,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Overview KPIs for today's appointments and confirmed/completed booking value
 
 ## Requirements
-- A dedicated Supabase project for this BOOKLY PRO installation
+- A dedicated Supabase project for this BOOKLY PRO installation\n- A Google Cloud project with the Google Calendar API enabled and a Web OAuth client
 - A static HTTPS host
 - Supabase project URL and publishable key
 - Supabase Auth email delivery configured for production sign-up, plus a Resend account and verified sender domain for booking notifications
@@ -59,21 +59,21 @@ The interactive demo uses sample records in the visitor's browser. The connected
 ## Installation
 1. Create a dedicated Supabase project. Do not install BOOKLY PRO into a project used by another application.
 2. Open the SQL Editor and run `database/schema.sql`.
-3. Run `database/migrations/2026-12-20-bookly-0.6.0.sql` after the base schema. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
+3. Run `database/migrations/2026-12-20-bookly-0.6.0.sql` after the base schema, then `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql`. In Supabase Dashboard > API Settings, add `bookly_pro` to the Exposed schemas.
 4. In Supabase Auth URL Configuration, set the Site URL and allowed redirect URLs to your hosted domain.
 5. Configure production SMTP/email delivery for owner sign-up and password recovery. Booking notifications use Resend separately; create a Resend API key and verify a sender domain.
 6. Copy `config.example.js` to `config.js`.
 7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
-8. Deploy `bookly-public-catalog`, `bookly-public-booking`, `bookly-customer-manage`, `bookly-payment-create`, `bookly-stripe-webhook` and `bookly-send-reminders` with JWT verification disabled (each public endpoint enforces its own token/signature/cron-secret checks). Deploy `bookly-appointment-status-email` with JWT verification enabled.
+8. Deploy `bookly-public-catalog`, `bookly-public-booking`, `bookly-customer-manage`, `bookly-payment-create`, `bookly-stripe-webhook` and `bookly-send-reminders` with JWT verification disabled (each public endpoint enforces its own token/signature/cron-secret checks). Deploy `bookly-appointment-status-email` with JWT verification enabled. Deploy `bookly-google-calendar` and `bookly-google-sync` with JWT verification disabled; the first validates the signed-in owner itself and the second validates the cron bearer secret.
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
-11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`, and `BOOKLY_PUBLIC_URL` (the public base URL including the BOOKLY folder). For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Set a long random `BOOKLY_CRON_SECRET` for reminders. Never put secrets in `config.js` or frontend code.
+11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`, and `BOOKLY_PUBLIC_URL` (the public base URL including the BOOKLY folder). For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. Set a long random `BOOKLY_CRON_SECRET` for reminders and the Google Calendar sync worker. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a base64-encoded random 32-byte `GOOGLE_TOKEN_ENCRYPTION_KEY` for Google Calendar. Never put secrets in `config.js` or frontend code.
 12. In Stripe Dashboard, add a webhook endpoint at `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-stripe-webhook` for `checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed` and `charge.refunded`; copy its signing secret to `STRIPE_WEBHOOK_SECRET`.
 13. In Settings → Business profile, set the public website base URL, payment policy (none/full/deposit), deposit percentage and customer change deadline.
 14. Enable `pg_cron`, `pg_net` and Vault in the dedicated Supabase project. Edit `database/scheduling.sql` with the project URL, publishable key and same cron secret as `BOOKLY_CRON_SECRET`, then run it once in SQL Editor.
 15. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
 
-## Edge Function deployment
+## Google Calendar setup\n1. In Google Cloud Console, create a project and enable the Google Calendar API.\n2. Configure the OAuth consent screen for the buyer's intended audience and add the required test users while the app is in testing. Google may require app verification before broad external use because Calendar event scopes are sensitive.\n3. Create an OAuth client ID of type Web application. Add this exact authorized redirect URI: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-google-calendar`.\n4. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_TOKEN_ENCRYPTION_KEY` to Supabase Edge Function Secrets. Generate the encryption key with `openssl rand -base64 32`; never reuse it across unrelated installations and never commit it.\n5. Deploy the two Google functions and run the 0.7.0 migration. Re-run the updated `database/scheduling.sql` only if you have not already created the cron jobs; if the reminders job already exists, add only the Google job section to avoid a duplicate cron job.\n6. In BOOKLY Settings → Google Calendar, select Connect Google Calendar and authorize the Google account. BOOKLY uses the primary calendar.\n\n## Edge Function deployment
 From a terminal with the Supabase CLI installed and linked to the dedicated project:
 
 ```bash
@@ -83,7 +83,7 @@ supabase functions deploy bookly-customer-manage --no-verify-jwt
 supabase functions deploy bookly-payment-create --no-verify-jwt
 supabase functions deploy bookly-stripe-webhook --no-verify-jwt
 supabase functions deploy bookly-send-reminders --no-verify-jwt
-supabase functions deploy bookly-appointment-status-email
+supabase functions deploy bookly-appointment-status-email\nsupabase functions deploy bookly-google-calendar --no-verify-jwt\nsupabase functions deploy bookly-google-sync --no-verify-jwt
 ```
 
 The functions require the built-in server-side `SUPABASE_URL` and server-side service key. Payment endpoints additionally require Stripe secrets; email endpoints require Resend secrets; the reminder worker requires `BOOKLY_CRON_SECRET`. Never expose the service-role key in `config.js`, HTML, JavaScript, GitHub Pages or screenshots.
@@ -119,8 +119,8 @@ Before accepting real bookings, configure Auth email delivery, enable leaked-pas
 - `supabase/functions/bookly-customer-manage/index.ts` — token-protected customer portal API
 - `supabase/functions/bookly-payment-create/index.ts` — Stripe Checkout session creation
 - `supabase/functions/bookly-stripe-webhook/index.ts` — signed Stripe payment events
-- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders
+- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders\n- `supabase/functions/bookly-google-calendar/index.ts` — owner OAuth connection/status/disconnect\n- `supabase/functions/bookly-google-sync/index.ts` — queued Google event create/update/delete worker\n- `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper\n- `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
-The current candidate includes Stripe Checkout for full payment or a deposit, token-based customer self-service and scheduled email reminders. It does not include SMS/WhatsApp, two-way Google/Apple calendar synchronization, recurring appointments, automatic refund initiation, waitlists or native mobile apps. Stripe live-mode and scheduled email delivery must be tested on a dedicated installation before production use. Do not advertise the excluded capabilities as included.
+The current candidate includes Stripe Checkout for full payment or a deposit, token-based customer self-service and scheduled email reminders. It does not include SMS/WhatsApp, importing Google event edits into BOOKLY appointment records, Apple Calendar synchronization, recurring appointments, automatic refund initiation, waitlists or native mobile apps. Google Calendar uses the primary calendar only; external events block availability but are not imported as BOOKLY appointments. Stripe live-mode and scheduled email delivery must be tested on a dedicated installation before production use. Do not advertise the excluded capabilities as included.
