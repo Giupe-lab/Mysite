@@ -1,6 +1,6 @@
 # BOOKLY PRO — Installation & Deployment Guide
 
-Version: 0.6.0-rc1  
+Version: 0.7.0-rc1  
 Product type: self-hosted web application source code
 
 This guide is for the person who purchases and installs BOOKLY PRO. Each installation must use accounts and infrastructure controlled by that buyer.
@@ -49,7 +49,7 @@ Use an email provider and sender address you control. Review Auth email template
 
 **Security:** only the publishable key belongs in config.js. Never put a Supabase secret key, service-role key, Resend API key, password or other server secret in HTML, JavaScript, GitHub Pages or any browser-accessible file.
 
-## 4. Deploy the seven Supabase Edge Functions
+## 4. Deploy the nine Supabase Edge Functions
 
 The source files are included under supabase/functions/ in the package.
 
@@ -74,7 +74,7 @@ Using a terminal:
 
 4. Deploy the appointment status email endpoint with default JWT verification enabled. It is called by the authenticated owner workspace:
 
-    supabase functions deploy bookly-appointment-status-email
+    supabase functions deploy bookly-appointment-status-email\nsupabase functions deploy bookly-google-calendar --no-verify-jwt\nsupabase functions deploy bookly-google-sync --no-verify-jwt
 
 5. In Supabase Dashboard → Edge Functions, confirm all seven functions are deployed and active.
 
@@ -161,7 +161,7 @@ A submitted request is initially **pending**. It is not automatically confirmed.
 - [ ] Auth Site URL and allowed redirect URLs set to the production HTTPS address.
 - [ ] Production Supabase Auth email delivery configured.
 - [ ] Frontend config.js contains only the project URL and publishable key.
-- [ ] All seven Edge Functions deployed and active.
+- [ ] All nine Edge Functions deployed and active.\n- [ ] Google Calendar OAuth credentials, encryption key and redirect URI configured (if Calendar sync is enabled).\n- [ ] Google Calendar authorization, event creation/update/cancellation and external busy-time blocking tested (if enabled).
 - [ ] 0.6.0 migration applied to the dedicated project.
 - [ ] Stripe test-mode checkout and signed webhook tested.
 - [ ] Stripe live-mode keys and webhook enabled only after test-mode success.
