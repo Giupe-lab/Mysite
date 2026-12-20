@@ -4,7 +4,7 @@ const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status
 const hash=async(v:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")};
 const randomState=()=>{const b=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"")};
 const callbackUrl=()=>((Deno.env.get("SUPABASE_URL")||"").replace(/\/$/,"")+"/functions/v1/bookly-google-calendar");
-const adminUrl=()=>((Deno.env.get("BOOKLY_PUBLIC_URL")||"").replace(/\/$/,"")+"/admin.html");
+const adminUrl=()=>((Deno.env.get("BOOKLY_PUBLIC_URL")||"https://giupe-lab.github.io/Mysite/bookly").replace(/\/$/,"")+"/admin.html");
 async function userFromRequest(req:Request,db:ReturnType<typeof serviceDb>){const h=req.headers.get("Authorization")||"";if(!h.startsWith("Bearer "))return null;const {data,error}=await db.auth.getUser(h.slice(7));return error?null:data.user}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
