@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
       const googleAuth=await getGoogleAccessToken(admin,business.id);
       if(googleAuth){
         const busy=await googleFreeBusy(googleAuth.accessToken,googleConnection.calendar_id||"primary",start.toISOString(),end.toISOString(),tz);
-        if(busy.some((slot)=>new Date(slot.starts_at)<end&&new Date(slot.ends_at)>start))return reply({error:"This time is already occupied in the connected Google Calendar. Please choose another slot."},409);
+        if(busy.some((slot:{starts_at:string;ends_at:string})=>new Date(slot.starts_at)<end&&new Date(slot.ends_at)>start))return reply({error:"This time is already occupied in the connected Google Calendar. Please choose another slot."},409);
       }
     }
 
