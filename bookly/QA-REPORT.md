@@ -229,3 +229,11 @@ Supabase reports leaked-password protection disabled in the shared development p
 ### Customer identity lookup hardening
 
 - [x] Customer identity lookup uses an exact normalized email match scoped to the business.
+
+
+### Live demo backend deployment — 2026-12-20
+
+- [x] Confirmed the connected Supabase project is ACTIVE_HEALTHY before deployment.
+- [x] Deployed the updated `bookly-public-booking` Edge Function to the existing BOOKLY demo project (version 6; JWT verification remains disabled as required for public guest booking).
+- [x] Retrieved the deployed function after deployment and compared its complete `index.ts` source with GitHub main; the source matches byte-for-byte.
+- [ ] A new guest booking was not submitted after deployment in this pass. No customer/appointment test records were created.
