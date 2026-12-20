@@ -23,7 +23,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - Public booking demo (sample data): https://giupe-lab.github.io/Mysite/bookly/booking.html?business=bookly-pro-demo
 - Public booking page template: https://giupe-lab.github.io/Mysite/bookly/booking.html?business=YOUR-BUSINESS-SLUG
 
-The interactive demo uses sample records in the visitor's browser. The connected workspace and public booking page require a separately configured Supabase project. Never use the sample demo or a shared development project for real customer data.
+The interactive preview includes browser-only sample records. The owner workspace and public booking demo are connected to the existing ORVEX ERP Supabase project through the isolated `bookly_pro` schema; that schema currently contains no business or customer records. This is a shared development/demo backend, not a production customer environment. Buyers must install into their own dedicated Supabase project.
 
 ## Features
 - Owner registration, email/password sign-in and password recovery with Supabase Auth
@@ -64,7 +64,7 @@ The interactive demo uses sample records in the visitor's browser. The connected
 5. Configure production SMTP/email delivery for owner sign-up and password recovery. Booking notifications use Resend separately; create a Resend API key and verify a sender domain.
 6. Copy `config.example.js` to `config.js`.
 7. Set the project URL and publishable key in `config.js`. Never place a service-role or secret key in browser code.
-8. Deploy `bookly-public-catalog`, `bookly-public-booking`, `bookly-customer-manage`, `bookly-payment-create`, `bookly-stripe-webhook` and `bookly-send-reminders` with JWT verification disabled (each public endpoint enforces its own token/signature/cron-secret checks). Deploy `bookly-appointment-status-email` with JWT verification enabled. Deploy `bookly-google-calendar` and `bookly-google-sync` with JWT verification disabled; the first validates the signed-in owner itself and the second validates its bearer token against the restricted Vault-backed RPC.
+8. Deploy `bookly-public-catalog`, `bookly-public-booking`, `bookly-customer-manage`, `bookly-payment-create`, `bookly-stripe-webhook` and `bookly-send-reminders` with JWT verification disabled (each public endpoint enforces its own token/signature checks; scheduled workers validate against Vault). Deploy `bookly-appointment-status-email` with JWT verification enabled. Deploy `bookly-google-calendar` and `bookly-google-sync` with JWT verification disabled; the first validates the signed-in owner itself and the second validates its bearer token against the restricted Vault-backed RPC.
 9. Upload the contents of the `bookly` folder to your HTTPS host.
 10. Open `admin.html`, create an owner account, complete the business profile, add at least one service and team member, and configure weekly opening hours.
 11. In Supabase Edge Function Secrets, set `RESEND_API_KEY`, `BOOKLY_EMAIL_FROM`, optional `BOOKLY_EMAIL_REPLY_TO`, and `BOOKLY_PUBLIC_URL` (the public base URL including the BOOKLY folder). For Stripe, set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. The scheduling SQL generates the cron bearer token inside Vault; the two workers validate it through `bookly_pro.verify_cron_secret`, so no cron secret needs to be added to Edge Function Secrets. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a base64-encoded random 32-byte `GOOGLE_TOKEN_ENCRYPTION_KEY` for Google Calendar. Never put secrets in `config.js` or frontend code.
