@@ -14,7 +14,7 @@ Appointment booking web app with business dashboard, service management, weekly 
 ## Full description
 BOOKLY PRO is a responsive appointment and booking management web application designed for independent professionals and small businesses. It provides a private business workspace to manage services, prices, opening hours and appointments, together with a public booking page customers can use to reserve an available time slot.
 
-The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and server-side Edge Functions. Bookings are validated on the server against the business schedule, blocked periods and existing appointments. Available slots are confirmed automatically; a PostgreSQL exclusion constraint prevents overlapping reservations for the same team member, including simultaneous booking attempts.
+The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL database schema with Row Level Security, a public booking interface and server-side Edge Functions. The owner workspace also includes a searchable customer directory, booking history, appointment outcome tracking and CSV exports. Customers can add a confirmed appointment to Google Calendar or download an iCalendar file after booking. Bookings are validated on the server against the business schedule, blocked periods and existing appointments. Available slots are confirmed automatically; a PostgreSQL exclusion constraint prevents overlapping reservations for the same team member, including simultaneous booking attempts.
 
 ### Main features
 - Owner account registration, email/password sign-in and password recovery with Supabase Auth
@@ -30,6 +30,9 @@ The package includes an owner dashboard powered by Supabase Auth, a PostgreSQL d
 - Tenant-aware PostgreSQL schema and Row Level Security policies
 - Public booking catalogue and server-side booking submission endpoints
 - Responsive desktop and mobile interface
+- Searchable customer directory with booking history
+- Customer and appointment CSV exports
+- Appointment lifecycle controls for confirmed, completed, cancelled and no-show statuses
 - Source code and setup documentation included
 
 ### Requirements
