@@ -15,7 +15,7 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - `OWNER-GUIDE.md` — daily use of the business workspace.
 - `EMAIL-SETUP.md` — Supabase Auth email and Resend production configuration.
 - `QA-REPORT.md` — verification history and known release limitations.
-- `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.
+- `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.\n- `CHANGELOG-0.7.0.md` — 0.7.0 release notes and buyer setup requirements.
 
 ## Live preview
 - Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
@@ -119,7 +119,7 @@ Before accepting real bookings, configure Auth email delivery, enable leaked-pas
 - `supabase/functions/bookly-customer-manage/index.ts` — token-protected customer portal API
 - `supabase/functions/bookly-payment-create/index.ts` — Stripe Checkout session creation
 - `supabase/functions/bookly-stripe-webhook/index.ts` — signed Stripe payment events
-- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders\n- `supabase/functions/bookly-google-calendar/index.ts` — owner OAuth connection/status/disconnect\n- `supabase/functions/bookly-google-sync/index.ts` — queued Google event create/update/delete worker\n- `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper\n- `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema
+- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders\n- `supabase/functions/bookly-google-calendar/index.ts` — owner OAuth connection/status/disconnect\n- `supabase/functions/bookly-google-sync/index.ts` — queued Google event create/update/delete worker\n- `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper\n- `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema\n- `CHANGELOG-0.7.0.md` — version notes and release status
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
