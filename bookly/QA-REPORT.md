@@ -224,3 +224,8 @@ Supabase reports leaked-password protection disabled in the shared development p
 - [ ] Customer CSV exports contain personal data; each operator must protect exported files and follow applicable privacy, retention and deletion requirements.
 
 **Release decision:** 0.5.0-rc1 improves the operational workspace and customer journey, but remains a release candidate. Do not market excluded integrations or claim production certification until the remaining live and clean-install checks are completed.
+
+
+### Customer identity lookup hardening
+
+- [x] Customer identity lookup uses an exact normalized email match scoped to the business.
