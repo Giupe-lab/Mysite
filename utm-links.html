@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#080a12">
+<title>NEXORA · Generatore link tracciati</title>
+<style>
+:root{color-scheme:dark;--bg:#080a12;--panel:#111827;--line:#283247;--text:#f4f6ff;--muted:#a3aec2;--accent:#8b7cff;--cyan:#62e6d5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#5143a52c,transparent 45%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(760px,calc(100% - 32px));margin:56px auto}a{color:var(--cyan)}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--cyan)}h1{font-size:clamp(30px,6vw,48px);line-height:1.08;letter-spacing:-.05em;margin:12px 0}p{color:var(--muted)}.panel{background:#ffffff08;border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:22px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}label{display:block;color:#cbd3e2;font-size:12px;font-weight:650;margin-bottom:7px}select,input{width:100%;padding:12px 13px;border:1px solid #344057;border-radius:10px;background:#0b1020;color:var(--text);font:inherit}input[readonly]{font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;min-height:84px;resize:vertical}.field{min-width:0}.output{margin-top:18px}button{border:0;border-radius:10px;padding:12px 16px;background:linear-gradient(110deg,#a99aff,#70e8d8);color:#090d16;font-weight:800;cursor:pointer}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}.secondary{background:#ffffff0d;color:var(--text);border:1px solid var(--line)}.note{font-size:12px;margin-top:16px}.status{min-height:20px;color:var(--cyan);font-size:12px;margin-top:8px}@media(max-width:560px){.grid{grid-template-columns:1fr}main{margin:32px auto}.panel{padding:17px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">NEXORA STUDIO · CAMPAIGN TOOLS</div>
+<h1>Generatore di link tracciati</h1>
+<p>Seleziona la destinazione e il canale. Il link generato include i parametri UTM letti da Google Analytics 4. Usa un link diverso per ogni canale.</p>
+<section class="panel">
+<div class="grid">
+<div class="field"><label for="destination">Pagina di destinazione</label><select id="destination">
+<option value="/">NEXORA Studio — homepage</option>
+<option value="/orvex/">ORVEX — pagina prodotto</option>
+<option value="/klyro/">KLYRO — pagina prodotto</option>
+<option value="/bookly-product/">BOOKLY PRO — pagina prodotto</option>
+</select></div>
+<div class="field"><label for="source">Canale / sorgente</label><select id="source">
+<option value="linkedin|social">LinkedIn</option><option value="facebook|social">Facebook</option><option value="instagram|social">Instagram</option><option value="reddit|social">Reddit</option><option value="x|social">X</option><option value="youtube|video">YouTube</option><option value="newsletter|email">Newsletter</option><option value="whatsapp|messaging">WhatsApp</option>
+</select></div>
+<div class="field"><label for="campaign">Nome campagna</label><input id="campaign" value="nexora_traffic" maxlength="80"></div>
+<div class="field"><label for="content">Posizionamento (facoltativo)</label><input id="content" placeholder="es. post_organico oppure commento"></div>
+</div>
+<div class="output"><label for="result">Link pronto da condividere</label><input id="result" readonly aria-live="polite"></div>
+<div class="actions"><button id="copy" type="button">Copia link</button><button id="open" class="secondary" type="button">Apri pagina</button></div>
+<div class="status" id="status" role="status"></div>
+</section>
+<p class="note">Nota: GA4 registra la sorgente solo se il visitatore consente i cookie analytics sul sito. Il link non identifica una persona e non prova che una visita sia un potenziale cliente. Questa pagina è esclusa dall'indicizzazione.</p>
+<p class="note"><a href="/">← Torna a NEXORA Studio</a></p>
+</main>
+<script>
+(function(){
+const base='https://giupe-lab.github.io/Mysite';
+const destination=document.getElementById('destination'),source=document.getElementById('source'),campaign=document.getElementById('campaign'),content=document.getElementById('content'),result=document.getElementById('result'),status=document.getElementById('status');
+function build(){
+ const parts=source.value.split('|');
+ const url=new URL(destination.value,base);
+ url.searchParams.set('utm_source',parts[0]);
+ url.searchParams.set('utm_medium',parts[1]);
+ url.searchParams.set('utm_campaign',(campaign.value.trim()||'nexora_traffic').toLowerCase().replace(/[^a-z0-9_-]+/g,'_'));
+ if(content.value.trim())url.searchParams.set('utm_content',content.value.trim().toLowerCase().replace(/[^a-z0-9_-]+/g,'_'));
+ result.value=url.toString();
+ status.textContent='';
+}
+[destination,source,campaign,content].forEach(el=>el.addEventListener('input',build));
+document.getElementById('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(result.value);status.textContent='Link copiato.';}
+ catch(e){result.focus();result.select();status.textContent='Seleziona e copia il link.';}
+});
+document.getElementById('open').addEventListener('click',()=>window.open(result.value,'_blank','noopener'));
+build();
+})();
+</script>
+</body></html>
