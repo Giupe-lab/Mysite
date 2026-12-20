@@ -22,7 +22,9 @@ Deno.serve(async(req:Request)=>{
     await db.from("appointments").update({status:"confirmed"}).eq("id",appointmentId).eq("status","pending_payment");
   }else{
     await db.from("payments").update({status:event.type.endsWith("expired")?"expired":"failed",updated_at:new Date().toISOString()}).eq("id",p.id).eq("status","pending");
-    await db.from("appointments").update({status:"cancelled"}).eq("id",appointmentId).eq("status","pending_payment");
+    const {data:otherPending,error:pendingError}=await db.from("payments").select("id").eq("appointment_id",appointmentId).eq("status","pending").neq("id",p.id).limit(1);
+    if(pendingError)throw pendingError;
+    if(!otherPending?.length)await db.from("appointments").update({status:"cancelled"}).eq("id",appointmentId).eq("status","pending_payment");
   }
   const {error:ie}=await db.from("stripe_webhook_events").insert({id:event.id,event_type:event.type});if(ie?.code==="23505")return reply({received:true,duplicate:true});if(ie)throw ie;
   return reply({received:true});
