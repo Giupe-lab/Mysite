@@ -15,7 +15,8 @@ BOOKLY PRO is a responsive, self-hosted appointment booking application for inde
 - `OWNER-GUIDE.md` — daily use of the business workspace.
 - `EMAIL-SETUP.md` — Supabase Auth email and Resend production configuration.
 - `QA-REPORT.md` — verification history and known release limitations.
-- `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.\n- `CHANGELOG-0.7.0.md` and `CHANGELOG-0.7.1.md` — release notes and buyer setup requirements.
+- `MARKETPLACE-LISTING.md` — marketplace copy and submission checklist.
+- `CHANGELOG-0.7.0.md` and `CHANGELOG-0.7.1.md` — release notes and buyer setup requirements.
 
 ## Live preview
 - Interactive demo: https://giupe-lab.github.io/Mysite/bookly/
@@ -37,7 +38,11 @@ The interactive preview includes browser-only sample records. The owner workspac
 - Customer and business booking emails, paid-booking confirmation and cancellation/reschedule notices through Resend
 - Token-protected customer portal to view, reschedule or cancel appointments without creating an account
 - Stripe Checkout for full payment or configurable deposits, with signed webhooks, refund-status synchronization and a payment ledger
-- Automatic 24-hour and 2-hour email reminders through Supabase Cron, pg_net and Resend\n- Google Calendar connection using server-side OAuth with encrypted refresh-token storage\n- Confirmed BOOKLY appointments are created/updated in the connected primary Google Calendar; cancellations remove the corresponding BOOKLY event\n- Existing Google Calendar busy periods are checked both in public slot display and server-side booking validation\n- Google Calendar sync queue with retries, processed by Supabase Cron; BOOKLY remains the source of truth for appointment status
+- Automatic 24-hour and 2-hour email reminders through Supabase Cron, pg_net and Resend
+- Google Calendar connection using server-side OAuth with encrypted refresh-token storage
+- Confirmed BOOKLY appointments are created/updated in the connected primary Google Calendar; cancellations remove the corresponding BOOKLY event
+- Existing Google Calendar busy periods are checked both in public slot display and server-side booking validation
+- Google Calendar sync queue with retries, processed by Supabase Cron; BOOKLY remains the source of truth for appointment status
 - Server-side validation of services, team member, schedule and overlapping bookings; payment-free slots are confirmed automatically, while payment-required slots are held until Stripe confirms payment
 - PostgreSQL Row Level Security and business-scoped relationships
 - Request throttling for public booking submissions
@@ -48,7 +53,8 @@ The interactive preview includes browser-only sample records. The owner workspac
 - Overview KPIs for today's appointments and confirmed/completed booking value
 
 ## Requirements
-- A dedicated Supabase project for this BOOKLY PRO installation\n- A Google Cloud project with the Google Calendar API enabled and a Web OAuth client
+- A dedicated Supabase project for this BOOKLY PRO installation
+- A Google Cloud project with the Google Calendar API enabled and a Web OAuth client
 - A static HTTPS host
 - Supabase project URL and publishable key
 - Supabase Auth email delivery configured for production sign-up, plus a Resend account and verified sender domain for booking notifications
@@ -73,7 +79,17 @@ The interactive preview includes browser-only sample records. The owner workspac
 14. Enable `pg_cron`, `pg_net` and Vault in the dedicated Supabase project. Edit `database/scheduling.sql` with the project URL and publishable key, then run it once in SQL Editor. It generates a random cron token in Vault and schedules both workers; no cron Edge Function secret is required.
 15. Share the public URL `booking.html?business=YOUR-BUSINESS-SLUG` with customers.
 
-## Google Calendar setup\n1. In Google Cloud Console, create a project and enable the Google Calendar API.\n2. Configure the OAuth consent screen for the buyer's intended audience and add the required test users while the app is in testing. Google may require app verification before broad external use because Calendar event scopes are sensitive.\n3. Create an OAuth client ID of type Web application. Add this exact authorized redirect URI: `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-google-calendar`.\n4. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_TOKEN_ENCRYPTION_KEY` to Supabase Edge Function Secrets. Generate the encryption key with `openssl rand -base64 32`; never reuse it across unrelated installations and never commit it.\n5. Deploy the two Google functions and run the 0.7.0 migration. Re-run the updated `database/scheduling.sql` only if you have not already created the cron jobs; if the reminders job already exists, add only the Google job section to avoid a duplicate cron job.\n6. In BOOKLY Settings → Google Calendar, select Connect Google Calendar and authorize the Google account. BOOKLY uses the primary calendar.\n\n## Edge Function deployment
+## Google Calendar setup
+
+Google Calendar is optional and requires a Google Cloud project controlled by the buyer.
+
+1. Enable the Google Calendar API and configure the OAuth consent screen.
+2. Create a Web OAuth client and add `https://YOUR_PROJECT_REF.supabase.co/functions/v1/bookly-google-calendar` as its authorized redirect URI.
+3. Add `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and a unique base64-encoded 32-byte `GOOGLE_TOKEN_ENCRYPTION_KEY` to Supabase Edge Function Secrets. Set `BOOKLY_PUBLIC_URL` to the public base URL including the `bookly` folder for production hosting.
+4. Apply migrations 0.7.0 and 0.7.1, deploy both Google functions and run `database/scheduling.sql` once after replacing the project URL and publishable key. The scheduling SQL generates the cron bearer token in Vault; no cron secret is required in Edge Function Secrets.
+5. In BOOKLY Settings → Google Calendar, select Connect Google Calendar and authorize the primary calendar.
+
+## Edge Function deployment
 From a terminal with the Supabase CLI installed and linked to the dedicated project:
 
 ```bash
@@ -83,7 +99,9 @@ supabase functions deploy bookly-customer-manage --no-verify-jwt
 supabase functions deploy bookly-payment-create --no-verify-jwt
 supabase functions deploy bookly-stripe-webhook --no-verify-jwt
 supabase functions deploy bookly-send-reminders --no-verify-jwt
-supabase functions deploy bookly-appointment-status-email\nsupabase functions deploy bookly-google-calendar --no-verify-jwt\nsupabase functions deploy bookly-google-sync --no-verify-jwt
+supabase functions deploy bookly-appointment-status-email
+supabase functions deploy bookly-google-calendar --no-verify-jwt
+supabase functions deploy bookly-google-sync --no-verify-jwt
 ```
 
 The functions require the built-in server-side `SUPABASE_URL` and server-side service key. Payment endpoints additionally require Stripe secrets; email endpoints require Resend secrets; the reminder and Google sync workers validate their cron token against the Vault-backed `bookly_pro.verify_cron_secret` RPC. Never expose the service-role key in `config.js`, HTML, JavaScript, GitHub Pages or screenshots.
@@ -119,8 +137,14 @@ Before accepting real bookings, configure Auth email delivery, enable leaked-pas
 - `supabase/functions/bookly-customer-manage/index.ts` — token-protected customer portal API
 - `supabase/functions/bookly-payment-create/index.ts` — Stripe Checkout session creation
 - `supabase/functions/bookly-stripe-webhook/index.ts` — signed Stripe payment events
-- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders\n- `supabase/functions/bookly-google-calendar/index.ts` — owner OAuth connection/status/disconnect\n- `supabase/functions/bookly-google-sync/index.ts` — queued Google event create/update/delete worker\n- `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper\n- `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema
-- `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — Vault-backed worker authentication\n- `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — restricted Vault-backed worker authentication\n- `CHANGELOG-0.7.0.md` — version notes and release status
+- `supabase/functions/bookly-send-reminders/index.ts` — scheduled 24-hour and 2-hour reminders
+- `supabase/functions/bookly-google-calendar/index.ts` — owner OAuth connection/status/disconnect
+- `supabase/functions/bookly-google-sync/index.ts` — queued Google event create/update/delete worker
+- `supabase/functions/_shared/google-calendar.ts` — server-side token encryption/refresh and FreeBusy helper
+- `database/migrations/2026-12-20-bookly-0.7.0-google-calendar.sql` — Google connection and sync queue schema
+- `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — Vault-backed worker authentication
+- `database/migrations/2026-12-20-bookly-0.7.1-vault-cron-auth.sql` — restricted Vault-backed worker authentication
+- `CHANGELOG-0.7.0.md` — version notes and release status
 - `MARKETPLACE-LISTING.md` — listing copy and release checklist
 
 ## Important exclusions
