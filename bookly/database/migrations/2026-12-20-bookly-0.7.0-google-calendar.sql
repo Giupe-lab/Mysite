@@ -50,11 +50,9 @@ alter table bookly_pro.google_calendar_connections enable row level security;
 alter table bookly_pro.google_oauth_states enable row level security;
 alter table bookly_pro.google_calendar_sync_queue enable row level security;
 
-create policy "owners read own Google Calendar connection"
- on bookly_pro.google_calendar_connections for select to authenticated
- using(owner_user_id=(select auth.uid()));
 revoke all on bookly_pro.google_calendar_connections from anon,authenticated;
-grant select on bookly_pro.google_calendar_connections to authenticated;
+-- Connection rows include encrypted OAuth refresh tokens. Browser clients must use the
+-- authenticated Edge Function status endpoint; do not grant direct table SELECT.
 revoke all on bookly_pro.google_oauth_states from anon,authenticated;
 revoke all on bookly_pro.google_calendar_sync_queue from anon,authenticated;
 grant all on bookly_pro.google_calendar_connections,bookly_pro.google_oauth_states,bookly_pro.google_calendar_sync_queue to service_role;
