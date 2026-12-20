@@ -1,3 +1,4 @@
+import { getGoogleAccessToken, googleFreeBusy } from "../_shared/google-calendar.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "GET, OPTIONS" };
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
@@ -18,6 +19,13 @@ Deno.serve(async (req:Request)=>{
    db.from("blocked_times").select("staff_id,starts_at,ends_at").eq("business_id",business.id).gt("ends_at",now.toISOString()).lt("starts_at",until)
   ]);
   if(services.error||staff.error||hours.error||appointments.error||blocked.error)throw new Error("Unable to load booking options");
-  return reply({business,services:services.data,staff:staff.data,working_hours:hours.data,appointments:appointments.data,blocked_times:blocked.data});
+  let google_busy: {starts_at:string;ends_at:string}[] = [];
+  const {data:googleConnection,error:googleConnectionError}=await db.from("google_calendar_connections").select("calendar_id,sync_inbound,status").eq("business_id",business.id).maybeSingle();
+  if(googleConnectionError)throw googleConnectionError;
+  if(googleConnection?.sync_inbound&&googleConnection.status==="connected"){
+   const auth=await getGoogleAccessToken(db,business.id);
+   if(auth)google_busy=await googleFreeBusy(auth.accessToken,googleConnection.calendar_id||"primary",now.toISOString(),until,business.timezone||"Europe/Rome");
+  }
+  return reply({business,services:services.data,staff:staff.data,working_hours:hours.data,appointments:appointments.data,blocked_times:blocked.data,google_busy});
  }catch(e){console.error(e);return reply({error:"Unable to load booking page"},500);}
 });
