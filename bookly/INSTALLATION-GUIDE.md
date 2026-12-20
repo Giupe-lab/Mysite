@@ -1,6 +1,6 @@
 # BOOKLY PRO — Installation & Deployment Guide
 
-Version: 0.4.0  
+Version: 0.5.0-rc1  
 Product type: self-hosted web application source code
 
 This guide is for the person who purchases and installs BOOKLY PRO. Each installation must use accounts and infrastructure controlled by that buyer.
