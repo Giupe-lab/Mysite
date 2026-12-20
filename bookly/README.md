@@ -30,7 +30,8 @@ The interactive demo uses sample records in the visitor's browser. The connected
 - Business profile, public booking slug and timezone
 - Service catalogue with prices, durations and active/inactive status
 - Team member management
-- Weekly opening hours and unavailable time blocks
+- Weekly opening hours with per-team overrides and closed-day exceptions
+- Unavailable time blocks
 - Owner booking register with appointment management and cancellation
 - Public customer booking form with live availability and no customer account requirement
 - Transactional customer confirmation email and business alert after automatic booking confirmation, plus customer cancellation email (Resend)
