@@ -32,6 +32,15 @@ var products={
  'bookly-demo':'https://giupe-lab.github.io/Mysite/bookly/',
  'docutide-demo':'https://docutide-pro.ethiodeploy.xyz/'
 };
+var friendly={
+ 'orvex-li':['orvex','linkedin','nexora_traffic',''],
+ 'orvex-demo':['orvex-demo','linkedin','nexora_traffic',''],
+ 'klyro-li':['klyro','linkedin','nexora_traffic',''],
+ 'klyro-demo':['klyro-demo','linkedin','nexora_traffic',''],
+ 'docutide-li':['docutide','linkedin','nexora_traffic',''],
+ 'bookly-li':['bookly','linkedin','nexora_traffic',''],
+ 'bookly-demo':['bookly-demo','linkedin','nexora_traffic','']
+};
 var media={
  linkedin:'social',facebook:'social',instagram:'social',reddit:'social',x:'social',
  youtube:'video',newsletter:'email',whatsapp:'messaging'
@@ -43,7 +52,9 @@ if(parts.length!==1){
  title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
 }
 var product,source,campaign,content;
-try{
+var friendlyEntry=friendly[parts[0]];
+if(friendlyEntry){product=friendlyEntry[0];source=friendlyEntry[1];campaign=friendlyEntry[2];content=friendlyEntry[3];}
+else try{
  var token=parts[0].replace(/-/g,'+').replace(/_/g,'/');
  token+='='.repeat((4-token.length%4)%4);
  var decoded=atob(token).split('|');
@@ -51,7 +62,7 @@ try{
 }catch(e){
  title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
 }
-if(!products[product]||!media[source]||!campaign||decoded.length!==4){
+if(!products[product]||!media[source]||!campaign||(!friendlyEntry&&decoded.length!==4)){
  title.textContent='Link not found';message.textContent='This campaign link is invalid or incomplete.';fallback.hidden=false;return;
 }
 var target=new URL(products[product]);
