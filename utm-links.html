@@ -54,8 +54,17 @@ function build(){
  const camp=slug(campaign.value,'nexora_traffic');
  const placement=content.value.trim()?slug(content.value,'post'):'';
  const payload=[destination.value,parts[0],camp,placement].join('|');
- const token=btoa(payload).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
- result.value=base+'/go/'+token+'/';
+ const friendlyNames={
+ 'orvex|linkedin':'orvex-li','orvex-demo|linkedin':'orvex-demo',
+ 'klyro|linkedin':'klyro-li','klyro-demo|linkedin':'klyro-demo',
+ 'docutide|linkedin':'docutide-li','bookly|linkedin':'bookly-li','bookly-demo|linkedin':'bookly-demo'
+ };
+ const friendlyKey=destination.value+'|'+parts[0];
+ if(camp==='nexora_traffic'&&!placement&&friendlyNames[friendlyKey]) result.value=base+'/go/'+friendlyNames[friendlyKey]+'/';
+ else {
+  const token=btoa(payload).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+  result.value=base+'/go/'+token+'/';
+ }
  status.textContent='';
 }
 [destination,source,campaign,content].forEach(el=>el.addEventListener('input',build));
